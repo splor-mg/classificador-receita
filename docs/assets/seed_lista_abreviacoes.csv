@@ -116,6 +116,8 @@ Imposto Sobre Operações Financeiras,92,IOF,2026-01-01 00:00:00,9999-12-31 00:0
 Imposto sobre Operações Financeiras Incidente sobre o Ouro,93,IOF-Ouro,2026-01-01 00:00:00,9999-12-31 00:00:00
 Imposto sobre Operações Relativas à Circulação de Mercadorias e sobre Prestações de Serviços de Transporte Interestadual e Intermunicipal e de Comunicação,94,ICMS,2026-01-01 00:00:00,9999-12-31 00:00:00
 Imposto sobre Produtos Industrializados,95,IPI,2026-01-01 00:00:00,9999-12-31 00:00:00
+Imposto sobre Serviço de Qualquer Natureza,337,ISSQN,2026-01-01 00:00:00,9999-12-31 00:00:00
+Imposto Sobre Serviços,336,ISS,2026-01-01 00:00:00,9999-12-31 00:00:00
 Imposto sobre Serviços de Qualquer Natureza,96,ISSQN,2026-01-01 00:00:00,9999-12-31 00:00:00
 Imposto sobre Transmissão “Causa Mortis” e Doação de Bens e Direitos,97,ITCD,2026-01-01 00:00:00,9999-12-31 00:00:00
 Imposto sobre Vendas a Varejo de Combustíveis Líquidos e Gasosos,98,IVVC,2026-01-01 00:00:00,9999-12-31 00:00:00
@@ -286,6 +288,8 @@ Taxa,244,Tx.,2026-01-01 00:00:00,9999-12-31 00:00:00
 Taxa de Controle e Fiscalização Ambiental,245,Tx. Contr. Fisc. Ambient.,2026-01-01 00:00:00,9999-12-31 00:00:00
 Taxa de Estudo de Impacto de Vizinhança,246,EIV,2026-01-01 00:00:00,9999-12-31 00:00:00
 Taxa de Expediente,247,Tx. Exp.,2026-01-01 00:00:00,9999-12-31 00:00:00
+Taxa de Fiscalização de Funcionamento,339,TFF,2026-01-01 00:00:00,9999-12-31 00:00:00
+Taxa de Fiscalização de Instalação,338,TFI,2026-01-01 00:00:00,9999-12-31 00:00:00
 Taxa de Licenciamento para Uso ou Ocupação da Faixa de Domínio das Rodovias,335,TFDR,2026-01-01 00:00:00,9999-12-31 00:00:00
 Taxa de Segurança Pública,248,Tx. Segurança Pública,2026-01-01 00:00:00,9999-12-31 00:00:00
 Taxa de Utilização do Mercante,249,TUM,2026-01-01 00:00:00,9999-12-31 00:00:00
