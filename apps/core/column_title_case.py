@@ -3,7 +3,9 @@
 A normalização de título sobrescreve a coluna. Com comparação, a origem permanece
 e a leitura entra em ``<coluna>_normalized``, imediatamente à direita. Conectivos
 saem de ``LEXICO_CONNECTIVOS_FIXOS``. A caixa de uma abreviação sai da primeira
-ocorrência de ``abreviacao`` em ``docs/assets/seed_lista_abreviacoes.csv``. Aspas
+ocorrência de ``abreviacao`` em ``docs/assets/seed_lista_abreviacoes.csv``.
+Abreviação que também é conectivo, como ``DA``, só recebe essa caixa entre
+traços, `` - DA - ``. Aspas
 duplas da leitura, retas ou curvas, viram aspas simples.
 
 A normalização de texto troca essas mesmas aspas por aspas simples e sobrescreve
@@ -63,7 +65,8 @@ def default_abbreviation_list_path() -> Path:
 def load_abbreviations(path: Path) -> list[str]:
     """Casing de ``abreviacao``, na ordem do arquivo. A primeira grafia de cada texto fica.
 
-    Abreviação cujo texto inteiro é um conectivo fica de fora, para ``da`` não virar ``DA``.
+    Abreviação que também é conectivo, como ``DA``, entra na lista. A caixa de
+    título só a aplica entre traços, para ``da`` no meio da frase continuar minúsculo.
     """
     path = Path(path)
     if not path.is_file():
@@ -84,7 +87,7 @@ def load_abbreviations(path: Path) -> list[str]:
         if index >= len(row) or "\x00" in row[index]:
             raise ColumnNormalizeError(f"A linha {line}, coluna 'abreviacao', não é texto.")
         value = row[index]
-        if value == "" or _abbreviation_is_connective(value):
+        if value == "":
             continue
         key = value.casefold()
         if key in seen:
@@ -95,7 +98,11 @@ def load_abbreviations(path: Path) -> list[str]:
 
 
 def title_case_reading(text: str, abbreviations: Sequence[str]) -> str:
-    """Caixa de título fora dos trechos de abreviação; dentro, a caixa da lista."""
+    """Caixa de título fora dos trechos de abreviação; dentro, a caixa da lista.
+
+    Abreviação que também é conectivo só entra entre traços: `` - da - `` fica
+    com a caixa da lista, e ``da`` no meio da frase permanece minúsculo.
+    """
     spans = _abbreviation_spans(text, abbreviations)
     parts: list[str] = []
     cursor = 0
@@ -344,7 +351,10 @@ def _header_delimiter(header_line: str) -> str:
 
 
 def _abbreviation_is_connective(value: str) -> bool:
-    """True quando a abreviação inteira é um conectivo, como ``DA`` para ``da``."""
+    """True quando a abreviação inteira é um conectivo, como ``DA`` para ``da``.
+
+    Esse caso só casa entre traços, para o conectivo no meio da frase ficar minúsculo.
+    """
     return value.casefold() in LEXICO_CONNECTIVOS_FIXOS
 
 
@@ -375,13 +385,17 @@ def _compiled(abbreviations: tuple[str, ...]) -> tuple[tuple[re.Pattern[str], st
     seen: set[str] = set()
     compiled: list[tuple[re.Pattern[str], str]] = []
     for raw in abbreviations:
-        if not isinstance(raw, str) or raw == "" or _abbreviation_is_connective(raw):
+        if not isinstance(raw, str) or raw == "":
             continue
         key = raw.casefold()
         if key in seen:
             continue
         seen.add(key)
-        pattern = re.compile(rf"(?<!\w){re.escape(raw)}(?!\w)", re.IGNORECASE)
+        escaped = re.escape(raw)
+        if _abbreviation_is_connective(raw):
+            pattern = re.compile(rf"(?<=- ){escaped}(?= -)", re.IGNORECASE)
+        else:
+            pattern = re.compile(rf"(?<!\w){escaped}(?!\w)", re.IGNORECASE)
         compiled.append((pattern, raw))
     return tuple(compiled)
 

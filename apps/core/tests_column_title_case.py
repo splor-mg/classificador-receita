@@ -59,6 +59,20 @@ class TitleCaseReadingTests(SimpleTestCase):
         self.assertEqual(title_case_reading("ir", ("DA", "IR")), "IR")
         self.assertEqual(title_case_reading("da-mjm", ("DA", "DA-MJM")), "DA-MJM")
 
+    def test_connective_abbreviation_between_dashes_keeps_the_list_casing(self):
+        self.assertEqual(
+            title_case_reading("IPVA - da - Cota Parte do Estado", ("DA", "IPVA")),
+            "IPVA - DA - Cota Parte do Estado",
+        )
+        self.assertEqual(
+            title_case_reading("IPVA - DA - cota parte do estado", ("DA", "IPVA")),
+            "IPVA - DA - Cota Parte do Estado",
+        )
+        self.assertEqual(
+            title_case_reading("erradicação da miséria", ("DA",)),
+            "Erradicação da Miséria",
+        )
+
     def test_empty_cell_stays_empty(self):
         self.assertEqual(title_case_reading("", ABBREVIATIONS), "")
 
@@ -211,12 +225,16 @@ class AbbreviationListTests(SimpleTestCase):
             title_case_reading("assist. farmacêutica", abbreviations),
             "Assist. Farmacêutica",
         )
-        self.assertNotIn("DA", abbreviations)
+        self.assertIn("DA", abbreviations)
         self.assertIn("IR", abbreviations)
         self.assertIn("DA-MJM", abbreviations)
         self.assertEqual(
             title_case_reading("receita da dívida ativa", abbreviations),
             "Receita da Dívida Ativa",
+        )
+        self.assertEqual(
+            title_case_reading("IPVA - da - Cota Parte do Estado para o FUNDEB", abbreviations),
+            "IPVA - DA - Cota Parte do Estado para o FUNDEB",
         )
         self.assertEqual(title_case_reading("ir", abbreviations), "IR")
         self.assertEqual(path.read_bytes(), before)

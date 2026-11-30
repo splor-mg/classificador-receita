@@ -20,6 +20,7 @@ Version numbers follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Title case keeps a connective-shaped abbreviation, such as `DA`, in the casing from the abbreviation list when that token sits between dashes, and still lowercases the same word elsewhere
 - Text normalization keeps a semicolon inside the last column and still replaces the double quotes there, reading each physical line when a quoted row would otherwise lose the column
 - The text column is written between one pair of quotes around that column, while spaces beside a replaced quote stay where they were
 
