@@ -1,44 +1,105 @@
 #!/usr/bin/env python3
 """Prepara um xlsx ocasional e grava um CSV em ``_dev/.archive``.
 
-O modo 1 junta o código da receita, troca ``M``/``D`` por ``true``/``false`` e
-deixa só ``receita_cod``, ``receita_nome``, ``matriz`` e ``receita_descricao``.
+O modo 1 junta dez dígitos e grava ``receita_cod``, ``receita_nome``, ``matriz``
+e ``receita_descricao``. O modo 2 junta treze dígitos e acrescenta a base legal,
+a destinação e as informações gerenciais. ``M``/``D`` viram ``true``/``false``.
 As linhas saem em ordem crescente de ``receita_cod``.
 
 Uso:
     python scripts/prepare.py <arquivo.xlsx> --mode 1
-    poetry run task prepare -- <arquivo.xlsx> --mode 1
+    poetry run task prepare -- <arquivo.xlsx> --mode 2
 """
 
 from __future__ import annotations
 
 import csv
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
 _USAGE = "Uso: python scripts/prepare.py <arquivo.xlsx> --mode <número>"
-_MODE1_COLUMNS = (
-    "CD_CATEGORIA",
-    "CD_SUBCATEGORIA",
-    "CD_FONTE_CLAS",
-    "CD_RUBRICA",
-    "CD_ALINEA",
-    "CD_SUBALINEA",
-    "CD_ITEM",
-    "NIVEL_CLAS_RECEITA",
-    "DS_CLAS_RECEITA",
-    "DS_INTERPRETACAO_RECEITA",
-)
-_CODE_PARTS = (
-    ("CD_CATEGORIA", None),
-    ("CD_SUBCATEGORIA", None),
-    ("CD_FONTE_CLAS", None),
-    ("CD_RUBRICA", None),
-    ("CD_ALINEA", 2),
-    ("CD_SUBALINEA", 2),
-    ("CD_ITEM", 2),
-)
-_OUTPUT_COLUMNS = ("receita_cod", "receita_nome", "matriz", "receita_descricao")
+_TEXT_SOURCES = {
+    "receita_nome": "DS_CLAS_RECEITA",
+    "receita_descricao": "DS_INTERPRETACAO_RECEITA",
+    "base_legal_tecnica_referencia": "DS_BASE_LEGAL",
+    "destinacao_legal": "DS_DESTIN_LEGAL",
+    "informacoes_gerenciais": "DS_INF_ADICIONAL",
+}
+
+
+@dataclass(frozen=True)
+class _Mode:
+    required: tuple[str, ...]
+    code_parts: tuple[tuple[str, int | None], ...]
+    output: tuple[str, ...]
+
+
+_MODES = {
+    "1": _Mode(
+        required=(
+            "CD_CATEGORIA",
+            "CD_SUBCATEGORIA",
+            "CD_FONTE_CLAS",
+            "CD_RUBRICA",
+            "CD_ALINEA",
+            "CD_SUBALINEA",
+            "CD_ITEM",
+            "NIVEL_CLAS_RECEITA",
+            "DS_CLAS_RECEITA",
+            "DS_INTERPRETACAO_RECEITA",
+        ),
+        code_parts=(
+            ("CD_CATEGORIA", None),
+            ("CD_SUBCATEGORIA", None),
+            ("CD_FONTE_CLAS", None),
+            ("CD_RUBRICA", None),
+            ("CD_ALINEA", 2),
+            ("CD_SUBALINEA", 2),
+            ("CD_ITEM", 2),
+        ),
+        output=("receita_cod", "receita_nome", "matriz", "receita_descricao"),
+    ),
+    "2": _Mode(
+        required=(
+            "CD_CATEGORIA",
+            "CD_ORIGEM",
+            "CD_ESPECIE",
+            "CD_RUBRICA",
+            "CD_ALINEA",
+            "CD_SUBALINEA",
+            "CD_TIPO_RECEITA",
+            "CD_ITEM",
+            "CD_SUBITEM",
+            "NIVEL_CLAS_RECEITA",
+            "DS_CLAS_RECEITA",
+            "DS_INTERPRETACAO_RECEITA",
+            "DS_BASE_LEGAL",
+            "DS_DESTIN_LEGAL",
+            "DS_INF_ADICIONAL",
+        ),
+        code_parts=(
+            ("CD_CATEGORIA", None),
+            ("CD_ORIGEM", None),
+            ("CD_ESPECIE", None),
+            ("CD_RUBRICA", None),
+            ("CD_ALINEA", 2),
+            ("CD_SUBALINEA", None),
+            ("CD_TIPO_RECEITA", None),
+            ("CD_ITEM", 2),
+            ("CD_SUBITEM", 3),
+        ),
+        output=(
+            "receita_cod",
+            "matriz",
+            "receita_nome",
+            "receita_descricao",
+            "base_legal_tecnica_referencia",
+            "destinacao_legal",
+            "informacoes_gerenciais",
+        ),
+    ),
+}
 
 
 class PrepareError(Exception):
@@ -51,7 +112,8 @@ def default_archive_dir() -> Path:
 
 def prepare_xlsx(path: Path, mode: str, archive_dir: Path | None = None) -> Path:
     """Grava o CSV do modo pedido. Devolve o caminho gravado."""
-    if mode != "1":
+    spec = _MODES.get(mode)
+    if spec is None:
         raise PrepareError(f"O modo '{mode}' ainda não está definido.")
     path = Path(path)
     if path.suffix.lower() != ".xlsx":
@@ -70,24 +132,16 @@ def prepare_xlsx(path: Path, mode: str, archive_dir: Path | None = None) -> Path
     if not grid:
         raise PrepareError(f"O arquivo '{path}' não tem cabeçalho.")
     header = [_header_name(cell) for cell in grid[0]]
-    missing = [name for name in _MODE1_COLUMNS if name not in header]
+    missing = [name for name in spec.required if name not in header]
     if missing:
         raise PrepareError(f"O arquivo não tem a coluna '{missing[0]}'.")
-    indexes = {name: header.index(name) for name in _MODE1_COLUMNS}
+    indexes = {name: header.index(name) for name in spec.required}
     prepared: list[list[str]] = []
     for line, row in enumerate(grid[1:], start=2):
         if not any(cell is not None and str(cell).strip() for cell in row):
             continue
         values = {name: row[index] if index < len(row) else None for name, index in indexes.items()}
-        code = _receita_cod(values, line)
-        prepared.append(
-            [
-                str(code),
-                _text(values["DS_CLAS_RECEITA"]),
-                _matriz(values["NIVEL_CLAS_RECEITA"], line),
-                _text(values["DS_INTERPRETACAO_RECEITA"]),
-            ]
-        )
+        prepared.append(_prepared_row(spec, values, line))
     prepared.sort(key=lambda row: int(row[0]))
 
     destination_dir = default_archive_dir() if archive_dir is None else Path(archive_dir)
@@ -95,7 +149,7 @@ def prepare_xlsx(path: Path, mode: str, archive_dir: Path | None = None) -> Path
     destination = destination_dir / f"{path.stem}.csv"
     with destination.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.writer(handle, lineterminator="\n")
-        writer.writerow(_OUTPUT_COLUMNS)
+        writer.writerow(spec.output)
         writer.writerows(prepared)
     return destination
 
@@ -112,6 +166,18 @@ def _text(value: object) -> str:
     return str(value).strip()
 
 
+def _prepared_row(spec: _Mode, values: dict[str, object], line: int) -> list[str]:
+    cells = {
+        "receita_cod": str(_receita_cod(values, line, spec.code_parts)),
+        "matriz": _matriz(values["NIVEL_CLAS_RECEITA"], line),
+    }
+    for column in spec.output:
+        source = _TEXT_SOURCES.get(column)
+        if source is not None:
+            cells[column] = _text(values[source])
+    return [cells[column] for column in spec.output]
+
+
 def _matriz(value: object, line: int) -> str:
     text = _text(value).casefold()
     if text == "m":
@@ -120,13 +186,15 @@ def _matriz(value: object, line: int) -> str:
         return "false"
     raise PrepareError(
         f"A linha {line}, coluna 'NIVEL_CLAS_RECEITA', tem '{_text(value)}'. "
-        "O modo 1 aceita apenas M ou D."
+        "O modo aceita apenas M ou D."
     )
 
 
-def _receita_cod(values: dict[str, object], line: int) -> int:
-    parts = [_digits(values[name], line, name, width) for name, width in _CODE_PARTS]
-    return int("".join(parts))
+def _receita_cod(
+    values: dict[str, object], line: int, parts: tuple[tuple[str, int | None], ...]
+) -> int:
+    digits = [_digits(values[name], line, name, width) for name, width in parts]
+    return int("".join(digits))
 
 
 def _digits(value: object, line: int, column: str, width: int | None) -> str:

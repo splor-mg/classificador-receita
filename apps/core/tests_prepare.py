@@ -80,10 +80,70 @@ class PrepareModeTests(SimpleTestCase):
             self.assertIn("aceita apenas M ou D", str(level.exception))
             self.assertEqual(list(directory_path.glob("*.csv")), [])
 
+    def test_mode2_builds_the_thirteen_digit_code(self):
+        header = [
+            "CD_SUBITEM",
+            "CD_CATEGORIA",
+            "CD_ORIGEM",
+            "CD_ESPECIE",
+            "CD_RUBRICA",
+            "CD_ALINEA",
+            "CD_SUBALINEA",
+            "CD_TIPO_RECEITA",
+            "CD_ITEM",
+            "NIVEL_CLAS_RECEITA",
+            "DS_CLAS_RECEITA",
+            "DS_INTERPRETACAO_RECEITA",
+            "DS_BASE_LEGAL",
+            "DS_DESTIN_LEGAL",
+            "DS_INF_ADICIONAL",
+        ]
+        larger = [7, 2, 1, 1, 2, 5, 0, 1, 3, "M", "Maior", "Desc", "Lei", "Fundo", "Nota"]
+        smaller = [7, 1, 1, 1, 2, 5, 0, 1, 3, "d", "Menor", "", "Lei 2", "Fundo 2", None]
+        with tempfile.TemporaryDirectory() as directory:
+            directory_path = Path(directory)
+            source = directory_path / "ementario.xlsx"
+            book = Workbook()
+            sheet = book.active
+            sheet.append(header)
+            sheet.append(larger)
+            sheet.append(smaller)
+            book.save(source)
+            book.close()
+            destination = prepare_xlsx(source, "2", directory_path / "saida")
+            rows = list(csv.reader(destination.open(encoding="utf-8", newline="")))
+            book_missing = Workbook()
+            only = book_missing.active
+            only.append([name for name in header if name != "DS_BASE_LEGAL"])
+            missing_path = directory_path / "incompleto.xlsx"
+            book_missing.save(missing_path)
+            book_missing.close()
+            with self.assertRaises(PrepareError) as missing:
+                prepare_xlsx(missing_path, "2", directory_path)
+        self.assertEqual(
+            rows[0],
+            [
+                "receita_cod",
+                "matriz",
+                "receita_nome",
+                "receita_descricao",
+                "base_legal_tecnica_referencia",
+                "destinacao_legal",
+                "informacoes_gerenciais",
+            ],
+        )
+        self.assertEqual(rows[1][0], "1112050103007")
+        self.assertEqual(rows[1][1], "false")
+        self.assertEqual(rows[1][2], "Menor")
+        self.assertEqual(rows[1][6], "")
+        self.assertEqual(rows[2][0], "2112050103007")
+        self.assertEqual(rows[2][3], "Desc")
+        self.assertIn("DS_BASE_LEGAL", str(missing.exception))
+
     def test_command_rejects_an_unknown_mode(self):
         stderr = io.StringIO()
         with redirect_stderr(stderr):
-            code = main(["prepare.py", "arquivo.xlsx", "--mode", "2"])
+            code = main(["prepare.py", "arquivo.xlsx", "--mode", "3"])
         self.assertEqual(code, 1)
         self.assertIn("ainda não está definido", stderr.getvalue())
 

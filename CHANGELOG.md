@@ -16,6 +16,7 @@ Version numbers follow [Semantic Versioning](https://semver.org/).
 - Normalize reads a Windows-1252 file and writes UTF-8. A path with no other argument does that check and also rewrites a semicolon-separated file with commas
 - A repeated revenue code stays in the formed file. The parent id is the item id of the first row with that code
 - `prepare --mode 1` reads an occasional classification workbook and writes `receita_cod`, `receita_nome`, `matriz`, and `receita_descricao` as UTF-8 CSV in `_dev/.archive`, with rows ordered by `receita_cod`
+- `prepare --mode 2` builds the 13-digit code and also writes the legal base, the legal destination, and the managerial notes
 
 ### Fixed
 
