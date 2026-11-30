@@ -22,6 +22,7 @@ LEXICO_CONNECTIVOS_FIXOS = frozenset(
         "os",
         "e",
         "ou",
+        "que",
         "de",
         "da",
         "do",

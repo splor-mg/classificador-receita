@@ -78,6 +78,10 @@ class TitleCaseReadingTests(SimpleTestCase):
 
     def test_function_word_stays_lowercase(self):
         self.assertEqual(title_case_reading("de renda", ()), "de Renda")
+        self.assertEqual(
+            title_case_reading("receitas que se originaram", ()),
+            "Receitas que Se Originaram",
+        )
 
     def test_hyphen_splits_letter_runs(self):
         self.assertEqual(title_case_reading("meio-ambiente", ()), "Meio-Ambiente")

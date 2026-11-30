@@ -297,6 +297,7 @@ class AbbrevProtocolTests(SimpleTestCase):
         self.assertEqual(_CONNECTIVES, LEXICO_CONNECTIVOS_FIXOS)
         self.assertEqual(NOME_CLASSIFICACAO_CONNECTIVOS_FIXOS, LEXICO_CONNECTIVOS_FIXOS)
         self.assertIn("sobre", LEXICO_CONNECTIVOS_FIXOS)
+        self.assertIn("que", LEXICO_CONNECTIVOS_FIXOS)
 
     def test_a8_sem_lexico_remove_conectivos(self) -> None:
         from unittest.mock import patch
