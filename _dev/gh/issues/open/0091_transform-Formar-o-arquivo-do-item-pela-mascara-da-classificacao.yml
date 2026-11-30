@@ -3,9 +3,10 @@ title: (transform) Formar o arquivo do item pela máscara da classificação
 state: O
 author: carloshob
 created: '2026-11-26T13:25:16Z'
-updated: '2026-11-26T17:07:28Z'
+updated: '2026-11-27T19:47:18Z'
 closed: null
-assignees: []
+assignees:
+- carloshob
 labels:
 - new-feature
 type: null
