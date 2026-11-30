@@ -19,6 +19,7 @@ Atenção de Média e Alta Complexidade,17,Atenção MAC,2026-01-01 00:00:00,999
 Atendimento,16,Atend.,2026-01-01 00:00:00,9999-12-31 00:00:00
 Autorização,18,Autor.,2026-01-01 00:00:00,9999-12-31 00:00:00
 Banco do Nordeste do Brasil,328,BNB,2026-01-01 00:00:00,9999-12-31 00:00:00
+Banco Internacional para Reconstrução e Desenvolvimento,334,BIRD,2026-01-01 00:00:00,9999-12-31 00:00:00
 Certificação,20,Certif.,2026-01-01 00:00:00,9999-12-31 00:00:00
 Certificados da Dívida Pública,305,CDP,2026-01-01 00:00:00,9999-12-31 00:00:00
 Cessão do Direito de Operacionalização de Pagamentos,21,Cessão Dir. Operac. Pag.,2026-01-01 00:00:00,9999-12-31 00:00:00
@@ -81,6 +82,7 @@ Estados Exportadores de Produtos Industrializados,72,Estados Export. Prod. Indus
 Expediente,73,Exp.,2026-01-01 00:00:00,9999-12-31 00:00:00
 Exploração,74,Explor.,2026-01-01 00:00:00,9999-12-31 00:00:00
 Exportadores,75,Export.,2026-01-01 00:00:00,9999-12-31 00:00:00
+Financiadora de Estudos e Projetos,332,FINEP,2026-01-01 00:00:00,9999-12-31 00:00:00
 Fiscalização,76,Fisc.,2026-01-01 00:00:00,9999-12-31 00:00:00
 Fundação Centro Tecnológico de Minas Gerais,323,CETEC,2026-01-01 00:00:00,9999-12-31 00:00:00
 Fundação Hospitalar do Estado de Minas Gerais,326,FHEMIG,2026-01-01 00:00:00,9999-12-31 00:00:00
@@ -104,6 +106,7 @@ Fundo Nacional do Desenvolvimento da Educação,86,FNDE,2026-01-01 00:00:00,9999
 Gerais,87,Ger.,2026-01-01 00:00:00,9999-12-31 00:00:00
 Geral,88,G.,2026-01-01 00:00:00,9999-12-31 00:00:00
 Imóveis,99,Imóv.,2026-01-01 00:00:00,9999-12-31 00:00:00
+Imposto de Renda Retido na Fonte,333,IRRF,2026-01-01 00:00:00,9999-12-31 00:00:00
 Imposto sobre a Propriedade de Veículos Automotores,89,IPVA,2026-01-01 00:00:00,9999-12-31 00:00:00
 Imposto sobre a Propriedade Predial e Territorial Urbana,303,IPTU,2026-01-01 00:00:00,9999-12-31 00:00:00
 Imposto sobre a Renda,90,IR,2026-01-01 00:00:00,9999-12-31 00:00:00
@@ -120,6 +123,7 @@ Industrializados,100,Indust.,2026-01-01 00:00:00,9999-12-31 00:00:00
 Infraestrutura,101,Infraest.,2026-01-01 00:00:00,9999-12-31 00:00:00
 Inspeção,102,Insp.,2026-01-01 00:00:00,9999-12-31 00:00:00
 Instituições,103,Instit.,2026-01-01 00:00:00,9999-12-31 00:00:00
+Instituto Brasileiro do Meio Ambiente e dos Recursos Naturais Renováveis,331,IBAMA,2026-01-01 00:00:00,9999-12-31 00:00:00
 Instituto de Pesos e Medidas do Estado de Minas Gerais,320,IPEM,2026-01-01 00:00:00,9999-12-31 00:00:00
 Instituto de Previdência do Legislativo do Estado de Minas Gerais,104,IPLEMG,2026-01-01 00:00:00,9999-12-31 00:00:00
 Instituto de Previdência do Servidor Militar,105,IPSM,2026-01-01 00:00:00,9999-12-31 00:00:00
