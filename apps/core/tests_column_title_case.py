@@ -416,6 +416,52 @@ class NormalizeCommandTests(SimpleTestCase):
         self.assertIn("já está em UTF-8", stdout.getvalue())
         self.assertEqual(kept, original)
 
+    def test_path_only_sorts_by_receita_cod(self):
+        original = (
+            "receita_cod,receita_nome\n"
+            "1100.00.00,Tributária\n"
+            "1000.00.00,Correntes\n"
+        ).encode("utf-8")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "receitas.csv"
+            path.write_bytes(original)
+            stdout = io.StringIO()
+            with redirect_stdout(stdout):
+                code = main(["normalize.py", str(path)])
+            rows = list(csv.reader(path.open(encoding="utf-8", newline="")))
+        self.assertEqual(code, 0)
+        self.assertIn("ordenado por receita_cod", stdout.getvalue())
+        self.assertEqual(
+            rows,
+            [
+                ["receita_cod", "receita_nome"],
+                ["1000.00.00", "Correntes"],
+                ["1100.00.00", "Tributária"],
+            ],
+        )
+
+    def test_title_normalize_sorts_by_receita_cod(self):
+        original = _csv_bytes(
+            [
+                ["receita_cod", "receita_nome"],
+                ["1110000000", "imposto"],
+                ["1000000000", "receitas correntes"],
+            ]
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "receitas.csv"
+            path.write_bytes(original)
+            normalize_file(path, (), title_column="receita_nome")
+            rows = list(csv.reader(path.open(encoding="utf-8", newline="")))
+        self.assertEqual(
+            rows,
+            [
+                ["receita_cod", "receita_nome"],
+                ["1000000000", "Receitas Correntes"],
+                ["1110000000", "Imposto"],
+            ],
+        )
+
     def test_windows_1252_title_is_written_as_utf8(self):
         original = "nome\nreceita tributária\n".encode("cp1252")
         with tempfile.TemporaryDirectory() as directory:

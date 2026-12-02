@@ -15,7 +15,8 @@ trecho vai até o fim da linha, e um ponto e vírgula nesse trecho permanece.
 Um arquivo lido com ponto e vírgula é gravado com vírgula. O campo que contém
 vírgula sai entre aspas. Texto que não é UTF-8 é lido como Windows-1252 e
 gravado em UTF-8. Só o caminho do arquivo faz essa leitura e a troca do
-separador.
+separador. Com ``receita_cod`` no cabeçalho, as linhas saem em ordem crescente
+dessa coluna.
 """
 
 from __future__ import annotations
@@ -55,6 +56,7 @@ class NormalizeOutcome:
     sibling: str | None = None
     encoding: str = "utf-8"
     delimiter_changed: bool = False
+    order_changed: bool = False
     wrote: bool = True
 
 
@@ -142,7 +144,8 @@ def normalize_file(
 ) -> NormalizeOutcome:
     """Aplica título, texto, ou os dois, numa só gravação.
 
-    Sem coluna nem flag, só converte a codificação e o separador. Devolve o que foi gravado.
+    Sem coluna nem flag, só converte a codificação e o separador, e ordena por
+    ``receita_cod`` quando a coluna existe. Devolve o que foi gravado.
     """
     bare = (
         title_column is None and text_column is None and classification is None and matriz is None
@@ -166,21 +169,21 @@ def normalize_file(
     delimiter = _header_delimiter(header_line)
     output_delimiter = _output_delimiter(delimiter)
     delimiter_changed = output_delimiter != delimiter
-    if bare and encoding == "utf-8" and not delimiter_changed:
-        return NormalizeOutcome(encoding=encoding, delimiter_changed=False, wrote=False)
     rows = _read_rows(text, delimiter)
+    if not rows:
+        raise ColumnNormalizeError(f"O arquivo '{path}' não tem cabeçalho.")
     lineterminator = "\r\n" if b"\r\n" in raw else "\n"
     if bare:
-        if not rows:
-            raise ColumnNormalizeError(f"O arquivo '{path}' não tem cabeçalho.")
+        order_changed = _sort_rows_by_receita_cod(rows)
+        if encoding == "utf-8" and not delimiter_changed and not order_changed:
+            return NormalizeOutcome(encoding=encoding, delimiter_changed=False, wrote=False)
         _write_csv(path, rows, lineterminator, output_delimiter)
-        return NormalizeOutcome(encoding=encoding, delimiter_changed=delimiter_changed, wrote=True)
-    named = title_column if title_column is not None else text_column
-    if named is None:
-        named = "classificacao_id" if classification is not None else "matriz"
-    if not rows:
-        raise ColumnNormalizeError(f"A coluna '{named}' não está no arquivo.")
-
+        return NormalizeOutcome(
+            encoding=encoding,
+            delimiter_changed=delimiter_changed,
+            order_changed=order_changed,
+            wrote=True,
+        )
     header = rows[0]
     title_index = None if title_column is None else _column_index(header, title_column)
     text_index = None if text_column is None else _column_index(header, text_column)
@@ -248,6 +251,7 @@ def normalize_file(
         rewritten = [header_out, *data_rows]
         if quote_text and text_column is not None and text_column in header_out:
             quote_index = header_out.index(text_column)
+    order_changed = _sort_rows_by_receita_cod(rewritten)
     _write_csv(
         path,
         rewritten,
@@ -259,8 +263,27 @@ def normalize_file(
         sibling=sibling,
         encoding=encoding,
         delimiter_changed=delimiter_changed,
+        order_changed=order_changed,
         wrote=True,
     )
+
+
+def _sort_rows_by_receita_cod(rows: list[list[str]]) -> bool:
+    """Ordena as linhas de dados por ``receita_cod``. Devolve True se a ordem mudou."""
+    if len(rows) < 2 or "receita_cod" not in rows[0]:
+        return False
+    index = rows[0].index("receita_cod")
+    body = rows[1:]
+
+    def sort_key(row: list[str]) -> int:
+        code = row[index] if index < len(row) else ""
+        return int("".join(char for char in code if char.isdigit()) or "0")
+
+    ordered = sorted(body, key=sort_key)
+    if ordered == body:
+        return False
+    rows[1:] = ordered
+    return True
 
 
 def _decode_csv_text(raw: bytes) -> tuple[str, str]:

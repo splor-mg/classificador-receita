@@ -8,6 +8,7 @@ viram aspas simples na própria célula. Com ``--classificacao``, toda a coluna 
 Com ``--matriz``, toda a coluna ``matriz`` recebe ``true`` ou ``false`` em caixa baixa.
 As opções podem vir juntas. Só o caminho do arquivo confere a codificação e o
 separador: Windows-1252 vira UTF-8, e ponto e vírgula vira vírgula.
+Com ``receita_cod`` no cabeçalho, as linhas saem em ordem crescente dessa coluna.
 O separador de entrada é o do cabeçalho. Ponto e vírgula na entrada vira vírgula na gravação.
 
 Uso:
@@ -170,6 +171,10 @@ def _bare_message(path: Path, outcome) -> str:
         return f"Arquivo gravado em UTF-8, separado por vírgula, em {path}.\n"
     if outcome.encoding != "utf-8":
         return f"Arquivo gravado em UTF-8 em {path}.\n"
+    if outcome.delimiter_changed:
+        return f"Arquivo gravado separado por vírgula em {path}.\n"
+    if outcome.order_changed:
+        return f"Arquivo ordenado por receita_cod em {path}.\n"
     return f"Arquivo gravado separado por vírgula em {path}.\n"
 
 
