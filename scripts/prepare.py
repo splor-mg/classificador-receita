@@ -3,12 +3,16 @@
 
 O modo 1 junta dez dígitos e grava ``receita_cod``, ``receita_nome``, ``matriz``
 e ``receita_descricao``. O modo 2 junta treze dígitos e acrescenta a base legal,
-a destinação e as informações gerenciais. ``M``/``D`` viram ``true``/``false``.
+a destinação e as informações gerenciais. O modo 3 lê ``receita_cod``,
+``receita_nome`` e ``receita_descricao`` já montados e cola na descrição as
+linhas órfãs que a conversão para tabela deixou sem código; ``matriz`` sai
+``true`` em toda linha. Nos modes 1 e 2, ``M``/``D`` viram ``true``/``false``.
 As linhas saem em ordem crescente de ``receita_cod``.
 
 Uso:
     python scripts/prepare.py <arquivo.xlsx> --mode 1
     poetry run task prepare -- <arquivo.xlsx> --mode 2
+    poetry run task prepare -- <arquivo.xlsx> --mode 3
 """
 
 from __future__ import annotations
@@ -26,6 +30,8 @@ _TEXT_SOURCES = {
     "destinacao_legal": "DS_DESTIN_LEGAL",
     "informacoes_gerenciais": "DS_INF_ADICIONAL",
 }
+_MODE3_REQUIRED = ("receita_cod", "receita_nome", "receita_descricao")
+_MODE3_OUTPUT = ("receita_cod", "receita_nome", "matriz", "receita_descricao")
 
 
 @dataclass(frozen=True)
@@ -112,8 +118,7 @@ def default_archive_dir() -> Path:
 
 def prepare_xlsx(path: Path, mode: str, archive_dir: Path | None = None) -> Path:
     """Grava o CSV do modo pedido. Devolve o caminho gravado."""
-    spec = _MODES.get(mode)
-    if spec is None:
+    if mode != "3" and mode not in _MODES:
         raise PrepareError(f"O modo '{mode}' ainda não está definido.")
     path = Path(path)
     if path.suffix.lower() != ".xlsx":
@@ -131,6 +136,30 @@ def prepare_xlsx(path: Path, mode: str, archive_dir: Path | None = None) -> Path
         workbook.close()
     if not grid:
         raise PrepareError(f"O arquivo '{path}' não tem cabeçalho.")
+
+    if mode == "3":
+        prepared = _prepare_mode3_rows(grid)
+        output = _MODE3_OUTPUT
+    else:
+        spec = _MODES[mode]
+        prepared = _prepare_code_rows(grid, spec)
+        output = spec.output
+
+    prepared.sort(key=lambda row: int("".join(char for char in row[0] if char.isdigit()) or "0"))
+    if mode == "3":
+        prepared = [[code, nome, "true", descricao] for code, nome, descricao in prepared]
+
+    destination_dir = default_archive_dir() if archive_dir is None else Path(archive_dir)
+    destination_dir.mkdir(parents=True, exist_ok=True)
+    destination = destination_dir / f"{path.stem}.csv"
+    with destination.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.writer(handle, lineterminator="\n")
+        writer.writerow(output)
+        writer.writerows(prepared)
+    return destination
+
+
+def _prepare_code_rows(grid: list[tuple[object, ...]], spec: _Mode) -> list[list[str]]:
     header = [_header_name(cell) for cell in grid[0]]
     missing = [name for name in spec.required if name not in header]
     if missing:
@@ -142,16 +171,64 @@ def prepare_xlsx(path: Path, mode: str, archive_dir: Path | None = None) -> Path
             continue
         values = {name: row[index] if index < len(row) else None for name, index in indexes.items()}
         prepared.append(_prepared_row(spec, values, line))
-    prepared.sort(key=lambda row: int(row[0]))
+    return prepared
 
-    destination_dir = default_archive_dir() if archive_dir is None else Path(archive_dir)
-    destination_dir.mkdir(parents=True, exist_ok=True)
-    destination = destination_dir / f"{path.stem}.csv"
-    with destination.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.writer(handle, lineterminator="\n")
-        writer.writerow(spec.output)
-        writer.writerows(prepared)
-    return destination
+
+def _prepare_mode3_rows(grid: list[tuple[object, ...]]) -> list[list[str]]:
+    header = [_header_name(cell) for cell in grid[0]]
+    missing = [name for name in _MODE3_REQUIRED if name not in header]
+    if missing:
+        raise PrepareError(f"O arquivo não tem a coluna '{missing[0]}'.")
+    indexes = {name: header.index(name) for name in _MODE3_REQUIRED}
+    prepared: list[list[str]] = []
+    current: list[str] | None = None
+    parts: list[str] = []
+
+    def flush() -> None:
+        nonlocal current, parts
+        if current is None:
+            return
+        current[2] = _join_description_parts(parts)
+        prepared.append(current)
+        current = None
+        parts = []
+
+    for line, row in enumerate(grid[1:], start=2):
+        if not any(cell is not None and str(cell).strip() for cell in row):
+            continue
+        code = _cell_text(row, indexes["receita_cod"])
+        nome = _cell_text(row, indexes["receita_nome"])
+        descricao = _cell_text(row, indexes["receita_descricao"])
+        if code.casefold() == "end":
+            flush()
+            continue
+        if code:
+            flush()
+            current = [code, nome, ""]
+            parts = [descricao]
+            continue
+        if nome:
+            raise PrepareError(
+                f"A linha {line} tem nome sem código. O arquivo não foi alterado."
+            )
+        if current is None:
+            raise PrepareError(
+                f"A linha {line} é órfã sem item anterior. O arquivo não foi alterado."
+            )
+        parts.append(descricao)
+    flush()
+    return prepared
+
+
+def _join_description_parts(parts: list[str]) -> str:
+    cleaned = [part.strip() for part in parts if part.strip()]
+    return " ".join(cleaned)
+
+
+def _cell_text(row: tuple[object, ...], index: int) -> str:
+    if index >= len(row):
+        return ""
+    return _text(row[index])
 
 
 def _header_name(cell: object) -> str:

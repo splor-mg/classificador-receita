@@ -140,10 +140,68 @@ class PrepareModeTests(SimpleTestCase):
         self.assertEqual(rows[2][3], "Desc")
         self.assertIn("DS_BASE_LEGAL", str(missing.exception))
 
+    def test_mode3_merges_orphan_description_rows(self):
+        with tempfile.TemporaryDirectory() as directory:
+            directory_path = Path(directory)
+            source = directory_path / "ementario.xlsx"
+            book = Workbook()
+            sheet = book.active
+            sheet.append(["receita_cod", "receita_nome", "receita_descricao"])
+            sheet.append(["1112.04.00", "Imposto sobre a Renda", "Tem como fato gerador:"])
+            sheet.append([None, None, "a) de renda;"])
+            sheet.append(["", "", "b) de proventos."])
+            sheet.append(["1100.00.00", "Receita Tributária", "Registra a receita tributária."])
+            sheet.append(["end", None, None])
+            book.save(source)
+            book.close()
+            destination = prepare_xlsx(source, "3", directory_path / "saida")
+            rows = list(csv.reader(destination.open(encoding="utf-8", newline="")))
+        self.assertEqual(destination.name, "ementario.csv")
+        self.assertEqual(
+            rows,
+            [
+                ["receita_cod", "receita_nome", "matriz", "receita_descricao"],
+                ["1100.00.00", "Receita Tributária", "true", "Registra a receita tributária."],
+                [
+                    "1112.04.00",
+                    "Imposto sobre a Renda",
+                    "true",
+                    "Tem como fato gerador: a) de renda; b) de proventos.",
+                ],
+            ],
+        )
+
+    def test_mode3_refuses_orphan_without_owner_and_name_without_code(self):
+        with tempfile.TemporaryDirectory() as directory:
+            directory_path = Path(directory)
+            source = directory_path / "ementario.xlsx"
+            book = Workbook()
+            sheet = book.active
+            sheet.append(["receita_cod", "receita_nome", "receita_descricao"])
+            sheet.append([None, None, "texto órfão"])
+            book.save(source)
+            book.close()
+            with self.assertRaises(PrepareError) as orphan:
+                prepare_xlsx(source, "3", directory_path)
+            self.assertIn("órfã sem item anterior", str(orphan.exception))
+            self.assertEqual(list(directory_path.glob("*.csv")), [])
+
+            book = Workbook()
+            sheet = book.active
+            sheet.append(["receita_cod", "receita_nome", "receita_descricao"])
+            sheet.append(["1000.00.00", "Correntes", "Texto"])
+            sheet.append([None, "Nome solto", "continuação"])
+            book.save(source)
+            book.close()
+            with self.assertRaises(PrepareError) as named:
+                prepare_xlsx(source, "3", directory_path)
+            self.assertIn("nome sem código", str(named.exception))
+            self.assertEqual(list(directory_path.glob("*.csv")), [])
+
     def test_command_rejects_an_unknown_mode(self):
         stderr = io.StringIO()
         with redirect_stderr(stderr):
-            code = main(["prepare.py", "arquivo.xlsx", "--mode", "3"])
+            code = main(["prepare.py", "arquivo.xlsx", "--mode", "4"])
         self.assertEqual(code, 1)
         self.assertIn("ainda não está definido", stderr.getvalue())
 

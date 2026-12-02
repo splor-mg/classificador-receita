@@ -17,6 +17,7 @@ Version numbers follow [Semantic Versioning](https://semver.org/).
 - A repeated revenue code stays in the formed file. The parent id is the item id of the first row with that code
 - `prepare --mode 1` reads an occasional classification workbook and writes `receita_cod`, `receita_nome`, `matriz`, and `receita_descricao` as UTF-8 CSV in `_dev/.archive`, with rows ordered by `receita_cod`
 - `prepare --mode 2` builds the 13-digit code and also writes the legal base, the legal destination, and the managerial notes
+- `prepare --mode 3` collapses orphan description rows into the previous item's `receita_descricao` and writes `receita_cod`, `receita_nome`, `matriz` as `true`, and `receita_descricao` as UTF-8 CSV in `_dev/.archive`
 - `--complete-zeros` strips dots from `receita_cod` and right-pads with zeros to the mask width; without the flag, a shorter code still refuses and the message points to that option
 
 ### Fixed
