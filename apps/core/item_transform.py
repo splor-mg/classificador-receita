@@ -6,8 +6,10 @@ todo nível aberto dessa largura entra na máscara. ``item_ref`` fica vazio
 quando o arquivo não o traz. As colunas de registro entram no arquivo.
 ``data_vigencia_fim`` vazio vira o sentinela ``9999-12-31``. Código repetido
 permanece: o pai usa o ``item_id`` da primeira linha desse código. Pai ausente
-deixa ``parent_item_id`` vazio e segue; a linha volta na lista de lacunas. Os
-outros erros não gravam o arquivo.
+deixa ``parent_item_id`` vazio e segue; a linha volta na lista de lacunas.
+Com ``complete_zeros``, pontos saem do código e zeros à direita completam a
+máscara. Sem a flag, código mais curto que a máscara recusa e aponta a opção.
+Os outros erros não gravam o arquivo.
 """
 
 from __future__ import annotations
@@ -203,6 +205,7 @@ def transform_csv(
     valid_end: str | None = None,
     system_init: str | None = None,
     system_end: bool = False,
+    complete_zeros: bool = False,
     recorded_at: datetime.datetime | None = None,
 ) -> list[ParentGap]:
     """Reescreve ``path``. Pai ausente fica vazio e volta na lista."""
@@ -244,8 +247,6 @@ def transform_csv(
         )
         sources[line] = source_lines[line - 1] if line - 1 < len(source_lines) else ""
         item = {name: values.get(name, "").strip() for name in OUTPUT_COLUMNS}
-        item["item_id"] = f"IT-{code}"
-        item["receita_cod"] = code
         item["classificacao_id"] = classification
         if forced_matriz is not None:
             item["matriz"] = forced_matriz
@@ -263,11 +264,9 @@ def transform_csv(
             item["data_registro_fim"] = RECORD_END_SENTINEL
         if classification:
             mask = _mask_for(masks, classification, line)
-            if len(code) != mask.width or not code.isdigit():
-                raise ItemTransformError(
-                    f"A linha {line}, código '{code}', tem {len(code)} dígitos e a máscara tem {mask.width}. "
-                    "O arquivo não foi alterado."
-                )
+            code = _resolve_receita_cod(
+                code, mask.width, complete_zeros=complete_zeros, line=line
+            )
             level = _level_index(code, mask)
             if level is None:
                 raise ItemTransformError(
@@ -275,6 +274,8 @@ def transform_csv(
                 )
             item["nivel_id"] = mask.segments[level].nivel_id
             pending.append((line, item, code, mask, level))
+        item["item_id"] = f"IT-{code}"
+        item["receita_cod"] = code
         formed_rows.append(item)
 
     by_code: dict[str, str] = {}
@@ -396,6 +397,38 @@ def _mask_for(masks: dict[str, Mask], classification: str, line: int) -> Mask:
             "O arquivo não foi alterado."
         )
     return mask
+
+
+def _resolve_receita_cod(
+    code: str, width: int, *, complete_zeros: bool, line: int
+) -> str:
+    """Remove pontos e, com a flag, completa zeros à direita até a máscara."""
+    compact = code.replace(".", "")
+    if compact == "" or not compact.isdigit():
+        raise ItemTransformError(
+            f"A linha {line}, código '{code}', tem {sum(char.isdigit() for char in code)} "
+            f"dígitos e a máscara tem {width}. O arquivo não foi alterado."
+        )
+    digit_count = len(compact)
+    if digit_count > width:
+        raise ItemTransformError(
+            f"A linha {line}, código '{code}', tem {digit_count} dígitos e a máscara tem {width}. "
+            "O arquivo não foi alterado."
+        )
+    if digit_count < width or compact != code:
+        if not complete_zeros:
+            tip = (
+                "Use --complete-zeros para completar com zeros à direita. "
+                if digit_count < width
+                else "Use --complete-zeros para remover os pontos. "
+            )
+            raise ItemTransformError(
+                f"A linha {line}, código '{code}', tem {digit_count} dígitos e a máscara tem {width}. "
+                f"{tip}O arquivo não foi alterado."
+            )
+        if digit_count < width:
+            compact = compact + ("0" * (width - digit_count))
+    return compact
 
 
 def _level_index(code: str, mask: Mask) -> int | None:

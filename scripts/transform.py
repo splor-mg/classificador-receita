@@ -7,9 +7,10 @@ informado. Com ``--matriz``, toda a coluna ``matriz`` recebe ``true`` ou
 ``false`` em caixa baixa. ``--title`` e ``--text`` aplicam a normalização
 antes da formação, na mesma conclusão. ``--gerado`` preenche ``item_gerado``.
 ``--valid-init`` e ``--valid-end`` preenchem a vigência. ``--system-init`` e
-``--system-end`` preenchem o registro. Pai ausente deixa ``parent_item_id``
-vazio, grava o restante e registra a linha em ``.log/<arquivo>``. Não preenche
-item_ref.
+``--system-end`` preenchem o registro. ``--complete-zeros`` remove pontos do
+código e completa zeros à direita até a máscara. Pai ausente deixa
+``parent_item_id`` vazio, grava o restante e registra a linha em
+``.log/<arquivo>``. Não preenche item_ref.
 
 Uso:
     python scripts/transform.py <arquivo.csv> [--classificacao <valor>] [--matriz true]
@@ -30,7 +31,7 @@ _USAGE = (
     "[--title <coluna>] [--text <coluna>] [--classificacao <valor>] "
     "[--matriz true|false] [--gerado true|false] "
     "[--valid-init <data>] [--valid-end <data|sentinel>] "
-    "[--system-init <data>] [--system-end]"
+    "[--system-init <data>] [--system-end] [--complete-zeros]"
 )
 _VALUE_FLAGS = (
     "--classificacao",
@@ -56,6 +57,7 @@ class _Request:
     valid_end: str | None = None
     system_init: str | None = None
     system_end: bool = False
+    complete_zeros: bool = False
 
 
 def _parse_args(args: list[str]) -> _Request:
@@ -68,6 +70,12 @@ def _parse_args(args: list[str]) -> _Request:
             if request.system_end:
                 raise ValueError("A opção '--system-end' foi informada duas vezes.")
             request.system_end = True
+            index += 1
+            continue
+        if token == "--complete-zeros":
+            if request.complete_zeros:
+                raise ValueError("A opção '--complete-zeros' foi informada duas vezes.")
+            request.complete_zeros = True
             index += 1
             continue
         if token in _VALUE_FLAGS:
@@ -155,6 +163,7 @@ def main(argv: list[str] | None = None) -> int:
             valid_end=request.valid_end,
             system_init=request.system_init,
             system_end=request.system_end,
+            complete_zeros=request.complete_zeros,
         )
         if temporary is not None:
             os.replace(temporary, path)

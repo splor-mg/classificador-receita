@@ -74,14 +74,20 @@ def _item(code: str, classification: str = CLASS_10, nome: str = "Nome") -> list
 
 
 class ItemTransformTests(SimpleTestCase):
-    def _transform(self, rows: list[list[str]], delimiter: str = ",") -> list[list[str]]:
+    def _transform(
+        self,
+        rows: list[list[str]],
+        delimiter: str = ",",
+        *,
+        complete_zeros: bool = False,
+    ) -> list[list[str]]:
         with tempfile.TemporaryDirectory() as directory:
             directory_path = Path(directory)
             seed = directory_path / "niveis.csv"
             item = directory_path / "itens.csv"
             seed.write_bytes(_csv_bytes(_level_seed()))
             item.write_bytes(_csv_bytes(rows, delimiter))
-            transform_csv(item, seed)
+            transform_csv(item, seed, complete_zeros=complete_zeros)
             text = item.read_text(encoding="utf-8")
         self.assertIn(delimiter, text.splitlines()[0])
         return list(csv.reader(io.StringIO(text), delimiter=delimiter))
@@ -143,7 +149,49 @@ class ItemTransformTests(SimpleTestCase):
             item.write_bytes(original)
             with self.assertRaises(ItemTransformError) as caught:
                 transform_csv(item, seed)
-            self.assertIn("tem 8 dígitos e a máscara tem 10", str(caught.exception))
+            message = str(caught.exception)
+            self.assertIn("tem 8 dígitos e a máscara tem 10", message)
+            self.assertIn("Use --complete-zeros para completar com zeros à direita", message)
+            self.assertEqual(item.read_bytes(), original)
+
+    def test_complete_zeros_pads_short_codes_and_strips_dots(self):
+        rows = self._transform(
+            [
+                ["classificacao_id", "receita_cod", "receita_nome"],
+                _item("1000.00.00"),
+                _item("11000000"),
+                _item("1110000000"),
+            ],
+            complete_zeros=True,
+        )
+        self.assertEqual(self._cell(rows, 1, "receita_cod"), "1000000000")
+        self.assertEqual(self._cell(rows, 1, "item_id"), "IT-1000000000")
+        self.assertEqual(self._cell(rows, 1, "nivel_id"), "NIVEL-1")
+        self.assertEqual(self._cell(rows, 1, "parent_item_id"), "-")
+        self.assertEqual(self._cell(rows, 2, "receita_cod"), "1100000000")
+        self.assertEqual(self._cell(rows, 2, "item_id"), "IT-1100000000")
+        self.assertEqual(self._cell(rows, 2, "parent_item_id"), "IT-1000000000")
+        self.assertEqual(self._cell(rows, 3, "receita_cod"), "1110000000")
+        self.assertEqual(self._cell(rows, 3, "parent_item_id"), "IT-1100000000")
+
+    def test_dotted_code_with_full_width_needs_complete_zeros(self):
+        with tempfile.TemporaryDirectory() as directory:
+            directory_path = Path(directory)
+            seed = directory_path / "niveis.csv"
+            item = directory_path / "itens.csv"
+            seed.write_bytes(_csv_bytes(_level_seed()))
+            original = _csv_bytes(
+                [
+                    ["classificacao_id", "receita_cod"],
+                    _item("1.0.0.0.00.00.00"),
+                ]
+            )
+            item.write_bytes(original)
+            with self.assertRaises(ItemTransformError) as caught:
+                transform_csv(item, seed)
+            message = str(caught.exception)
+            self.assertIn("tem 10 dígitos e a máscara tem 10", message)
+            self.assertIn("Use --complete-zeros para remover os pontos", message)
             self.assertEqual(item.read_bytes(), original)
 
     def test_thirteen_digit_mask(self):
@@ -634,3 +682,40 @@ class TransformCommandTests(SimpleTestCase):
         self.assertEqual(rows[1][header.index("data_vigencia_fim")], "9999-12-31")
         self.assertTrue(rows[1][header.index("data_registro_inicio")].startswith("2026-11-27 "))
         self.assertEqual(rows[1][header.index("data_registro_fim")], "9999-12-31 00:00:00")
+
+    def test_command_complete_zeros_pads_and_strips_dots(self):
+        with tempfile.TemporaryDirectory() as directory:
+            item = Path(directory) / "curtos.csv"
+            item.write_bytes(
+                _csv_bytes(
+                    [
+                        ["receita_cod"],
+                        ["1000.00.00"],
+                        ["11000000"],
+                    ]
+                )
+            )
+            stderr = io.StringIO()
+            with redirect_stderr(stderr):
+                refused = main(
+                    ["transform.py", str(item), "--classificacao", CLASS_10]
+                )
+            self.assertEqual(refused, 1)
+            self.assertIn("Use --complete-zeros", stderr.getvalue())
+            with redirect_stdout(io.StringIO()):
+                code = main(
+                    [
+                        "transform.py",
+                        str(item),
+                        "--classificacao",
+                        CLASS_10,
+                        "--complete-zeros",
+                    ]
+                )
+            rows = list(csv.reader(item.open(encoding="utf-8", newline="")))
+        self.assertEqual(code, 0)
+        header = rows[0]
+        self.assertEqual(rows[1][header.index("receita_cod")], "1000000000")
+        self.assertEqual(rows[1][header.index("item_id")], "IT-1000000000")
+        self.assertEqual(rows[2][header.index("receita_cod")], "1100000000")
+        self.assertEqual(rows[2][header.index("parent_item_id")], "IT-1000000000")
