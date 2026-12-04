@@ -1,0 +1,86 @@
+---
+title: '[04/12/2026] Reunião 10 - Início Migração do Classificador'
+state: O
+author: carloshob
+created: '2026-12-04T12:48:27Z'
+updated: '2026-12-04T13:03:50Z'
+closed: null
+assignees:
+- carloshob
+labels:
+- meeting
+type: 2 - Média
+projects:
+- name: Gestão à Vista AID
+  number: 13
+  id: PVT_kwDOByfrJc4AmH_f
+  Status: Backlog
+  Projeto: Datamart
+  Data início: '2026-12-04'
+  Data de vencimento: '2026-12-04'
+  Planejado: null
+  tags: null
+milestone: Migração de Dados
+relationships:
+  parent: null
+  blocked_by: []
+  blocking: []
+  relates_to: []
+development:
+  pull_requests: []
+  branches: []
+---
+# description
+
+body: |-
+  _[ [Gravação do encontro]() | [Reunião anterior](https://github.com/splor-mg/classificador-receita/issues/72) | [Próxima reunião](https://github.com/splor-mg/classificador-receita/issues/) ]_
+  
+  ### Descrição
+  
+  Encontro destinado à migração do repositório para o servidor Azure
+  
+  ## Pauta
+  - configuração do Easy Panel para sincronização com repositório
+  - testes iniciais de alteração de receita
+  
+  ## Participantes
+  - @carloshob
+  - @Laura-Dilly 
+  - @gabriel-amelo 
+  - @GuilhermeReisSeplag 
+  
+  ## Assuntos tratados
+  - Tópico 1
+  - Tópico 2
+  
+  ## Dúvidas
+  - Decisão 1
+  - Decisão 2
+  
+  ## Ideias / Ações
+  - [ ] Pendência 1
+  - [ ] Pendência 2
+  
+---
+# regs
+
+- date: 2026-12-04T12:48:28Z
+  reg: label:added:meeting
+  author: carloshob
+
+- date: 2026-12-04T12:48:29Z
+  reg: project:added:project
+  author: carloshob
+
+- date: 2026-12-04T12:48:32Z
+  reg: project:status_changed:unknown-project:unknown
+  author: github-project-automation[bot]
+
+- date: 2026-12-04T12:50:55Z
+  reg: assignee:added:carloshob
+  author: carloshob
+
+- date: 2026-12-04T12:51:26Z
+  reg: milestone:added:Migração de Dados
+  author: carloshob
+---
