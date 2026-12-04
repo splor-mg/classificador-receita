@@ -24,13 +24,44 @@ sys.path.insert(0, str(BASE_DIR / "apps"))
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure-qj%ku_y)$d2-a!c(5hxgjzh7rem!$kqh$370ohay!73_kf7!#s"
+_DEFAULT_INSECURE_SECRET_KEY = (
+    "django-insecure-qj%ku_y)$d2-a!c(5hxgjzh7rem!$kqh$370ohay!73_kf7!#s"
+)
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+_env_file = BASE_DIR / ".env"
+if _env_file.exists():
+    for _line in _env_file.read_text(encoding="utf-8").splitlines():
+        _line = _line.strip()
+        if _line and not _line.startswith("#") and "=" in _line:
+            _k, _, _v = _line.partition("=")
+            os.environ.setdefault(_k.strip(), _v.strip())
 
-ALLOWED_HOSTS = []
+
+def _env_flag(name: str, default: str = "0") -> bool:
+    return os.environ.get(name, default).strip().lower() in ("1", "true", "yes", "on")
+
+
+def _env_list(name: str) -> list[str]:
+    raw = os.environ.get(name, "")
+    return [item.strip() for item in raw.split(",") if item.strip()]
+
+
+# Lab / EasyPanel: set SECRET_KEY in the panel. Local default stays for USE_SQLITE.
+SECRET_KEY = os.environ.get("SECRET_KEY", _DEFAULT_INSECURE_SECRET_KEY)
+
+# Local default remains True; lab service must set DEBUG=0 / false.
+DEBUG = _env_flag("DEBUG", "1")
+
+ALLOWED_HOSTS = _env_list("ALLOWED_HOSTS")
+if DEBUG and not ALLOWED_HOSTS:
+    ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]"]
+
+CSRF_TRUSTED_ORIGINS = _env_list("CSRF_TRUSTED_ORIGINS")
+
+if not DEBUG and SECRET_KEY == _DEFAULT_INSECURE_SECRET_KEY:
+    raise RuntimeError(
+        "SECRET_KEY must be set to a non-default value when DEBUG is false."
+    )
 
 
 # Application definition
@@ -47,6 +78,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -84,30 +116,39 @@ WSGI_APPLICATION = "classificador.wsgi.application"
 #   - Ou na sessão:                export USE_SQLITE=1   e depois  ptt migrate
 #   - Ou crie um arquivo .env na raiz do projeto com a linha:  USE_SQLITE=1
 #
-_env_file = BASE_DIR / ".env"
-if _env_file.exists():
-    for _line in _env_file.read_text(encoding="utf-8").splitlines():
-        _line = _line.strip()
-        if _line and not _line.startswith("#") and "=" in _line:
-            _k, _, _v = _line.partition("=")
-            os.environ.setdefault(_k.strip(), _v.strip())
+# Lab / EasyPanel: leave USE_SQLITE unset and set POSTGRES_* (or DATABASE_URL).
 
-if os.environ.get("USE_SQLITE", "").lower() in ("1", "true", "yes"):
+if _env_flag("USE_SQLITE"):
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
             "NAME": BASE_DIR / "db.sqlite3",
         }
     }
+elif os.environ.get("DATABASE_URL"):
+    # Optional single URL from the panel: postgres://user:pass@host:5432/dbname
+    import urllib.parse as _urlparse
+
+    _db = _urlparse.urlparse(os.environ["DATABASE_URL"])
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": _db.path.lstrip("/") or "classificador_receita",
+            "USER": _urlparse.unquote(_db.username or ""),
+            "PASSWORD": _urlparse.unquote(_db.password or ""),
+            "HOST": _db.hostname or "localhost",
+            "PORT": str(_db.port or "5432"),
+        }
+    }
 else:
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",
-            "NAME": "classificador_receita",
-            "USER": "postgres",
-            "PASSWORD": "postgres",
-            "HOST": "localhost",
-            "PORT": "5432",
+            "NAME": os.environ.get("POSTGRES_DB", "classificador_receita"),
+            "USER": os.environ.get("POSTGRES_USER", "postgres"),
+            "PASSWORD": os.environ.get("POSTGRES_PASSWORD", "postgres"),
+            "HOST": os.environ.get("POSTGRES_HOST", "localhost"),
+            "PORT": os.environ.get("POSTGRES_PORT", "5432"),
         }
     }
 
@@ -147,3 +188,12 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+    },
+}
