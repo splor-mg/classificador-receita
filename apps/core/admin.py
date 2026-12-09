@@ -68,6 +68,7 @@ from apps.core.code_name_messages import (
 )
 
 from apps.core.validity_search import VigenciaSearchMixin
+from apps.core.admin_export_xlsx import ExportXlsxAdminMixin
 from apps.core.admin_filters import (
     AliasLexicoRegistroAtivoFilter,
     BaseLegalTecnicaIdFilter,
@@ -356,9 +357,12 @@ class ItemClassificacaoAdmin(
     CoreChangeSaveFormSubmitMixin,
     AutoExportAdminMixin,
     BitemporalForeignKeyLookupActiveOnlyMixin,
+    ExportXlsxAdminMixin,
     admin.ModelAdmin,
 ):
     model = ItemClassificacao
+    actions = ["export_xlsx"]
+    xlsx_data_sheet_title = "itens"
     list_display = [
         'receita_cod_formatado',
         'receita_nome',
@@ -411,6 +415,11 @@ class ItemClassificacaoAdmin(
         'data_registro_fim_fmt',
     ]
     form = ItemClassificacaoForm
+
+    def get_actions(self, request):
+        actions = super().get_actions(request)
+        actions.pop("delete_selected", None)
+        return actions
     
     semantic_fk_config = {
         "classificacao_id": {

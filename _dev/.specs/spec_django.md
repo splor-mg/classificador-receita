@@ -68,7 +68,10 @@ Termos *deve* / *não deve* / *pode* conforme RFC 2119 (ver `_dev/spec_conventio
 | DJANGO-26 | Pipeline   | 6.2   | `apply_bitemporal_update`: filtrar `new_values` a `{f.name for f in concrete_fields}`.                                      |
 | DJANGO-27 | Pipeline   | 6.3   | **Proibido** chaves em `new_values` que não sejam campo do model — usar parâmetros explícitos da função.                    |
 | DJANGO-28 | Pipeline   | 6.4   | Campos auxiliares de `ModelForm`: `required=False`; `pop` no fluxo oposto (`add` xor `change`).                             |
-| DJANGO-29 | Teste      | 7     | Testes manuais/automatizados § **7** e `tests_admin_changelist_default_filters.py` **devem** ser respeitados.               |
+| DJANGO-29 | Teste      | 8     | Testes manuais/automatizados § **8** e `tests_admin_changelist_default_filters.py` **devem** ser respeitados.               |
+| DJANGO-30 | Ações      | 7.1   | `ItemClassificacaoAdmin` **não** oferece `delete_selected`; as outras changelists mantêm a ação padrão.                     |
+| DJANGO-31 | Ações      | 7.2   | «Exportar para .xlsx»: selecionados, colunas `export_columns`, aba `metadados` do schema, células nativas, via ORM.         |
+| DJANGO-32 | Ações      | 7.2   | Texto exportado é sempre célula de texto — nunca fórmula; permissão exigida é `view`.                                       |
 
 **Índice por tema:**
 
@@ -81,6 +84,7 @@ Termos *deve* / *não deve* / *pode* conforme RFC 2119 (ver `_dev/spec_conventio
 | Sidebar     | DJANGO-18 … DJANGO-24 |
 | Pipeline    | DJANGO-25 … DJANGO-28 |
 | Teste       | DJANGO-29             |
+| Ações       | DJANGO-30 … DJANGO-32 |
 
 ---
 
@@ -253,7 +257,34 @@ Contrato entre `BitemporalChangeHandler` e `apply_bitemporal_update` (`apps/core
 
 ---
 
-## 7. Testes **(DJANGO-29)**
+## 7. Ações da changelist **(DJANGO-30**–**DJANGO-32)**
+
+### 7.1 Sem remoção em massa de itens **(DJANGO-30)**
+
+`ItemClassificacaoAdmin.get_actions` retira `delete_selected`: a remoção apaga fisicamente e reescreve o seed, o que contraria o append-only bitemporal (ADR-004). Correção de item segue por bloqueio ou nova vigência. As outras sete changelists mantêm a ação padrão.
+
+### 7.2 Exportar para .xlsx **(DJANGO-31**, **DJANGO-32)**
+
+`ExportXlsxAdminMixin` (`apps/core/admin_export_xlsx.py`) define a ação `export_xlsx`. Hoje só `ItemClassificacaoAdmin` a declara em `actions`.
+
+| Aspecto      | Regra                                                                                         |
+| ------------ | --------------------------------------------------------------------------------------------- |
+| Linhas       | Só os registros selecionados, na ordem `order_by` do registry; sem filtro extra de vigência.  |
+| Aba de dados | Título em `xlsx_data_sheet_title` (`itens`); cabeçalho = `export_columns` com nomes técnicos. |
+| `metadados`  | Uma linha por coluna: `nome`, `titulo`, `descricao` de `schemas/<recurso>.yaml`.              |
+| FK           | Atributo semântico do registry (`fk_semantic_attr`), como no seed.                            |
+| Ausência     | Célula vazia para `None` e para texto em `missingValues` do schema ou `NULL`.                 |
+| Datas        | Vigência como data; registro como data e hora no `TIME_ZONE`, sem microssegundos.             |
+| Booleanos    | Booleano nativo.                                                                              |
+| Texto        | Sempre célula de texto, inclusive iniciado por `=`, `+`, `-` ou `@` **(DJANGO-32)**.          |
+| Permissão    | `view` **(DJANGO-32)**.                                                                       |
+| Backend      | ORM — PostgreSQL e SQLite; **não** usa o `COPY` de `exporter.py`.                             |
+
+Automatizado: `apps/core/tests_admin_export_xlsx.py`.
+
+---
+
+## 8. Testes **(DJANGO-29)**
 
 ### Changelist default
 
