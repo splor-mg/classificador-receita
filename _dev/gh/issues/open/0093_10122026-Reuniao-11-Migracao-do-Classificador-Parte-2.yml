@@ -146,6 +146,37 @@ body: |-
   4. Garanta que esse exato domínio esteja em `ALLOWED_HOSTS` (sem `https://`) e em `CSRF_TRUSTED_ORIGINS` (com `https://`) na aba **Environment** — se mudou alguma variável, clique em **Deploy** novamente.
   
   Depois disso, basta abrir `https://<seu-dominio>/` (ou `https://<seu-dominio>/admin/`) no navegador.
+  
+  ### 6. Configurar o Webhook no GitHub (deploy automático a cada push)
+  **Por que fazer isso:** sem webhook, o EasyPanel não fica sabendo que o repositório mudou. Cada `git push` exige entrar no EasyPanel e clicar em **Deploy**, e é fácil esquecer, deixando o site com uma versão antiga. Com o webhook, o GitHub avisa o EasyPanel a cada push e o deploy começa sozinho, sempre a partir da branch escolhida na aba **Source** (passo 2).
+  
+  **6.1. Copiar a URL de gatilho no EasyPanel**
+  1. No serviço do App, abra a aba **Deployments** (**Implantações**).
+  2. Localize o campo **Deploy Webhook** (**Gatilho de Implantação**) e copie a URL, no formato `http://<ip-do-servidor>:3000/api/deploy/<token>`.
+  
+  > **Atenção:** essa URL funciona como senha. Quem a tiver consegue disparar deploys. Não a cole em issues, prints ou chats. Se ela vazar, clique em **Update Deploy Token** (**Atualizar Token de Implantação**) e use a nova URL no passo 6.2.
+  
+  **6.2. Cadastrar o webhook na página do repositório**
+  1. Abra `https://github.com/splor-mg/classificador-receita`. É preciso ter permissão de **Admin** no repositório.
+  2. Clique em **Settings** (barra superior do repositório) → **Webhooks** (menu lateral) → **Add webhook**.
+  3. Preencha:
+     - **Payload URL:** a URL copiada no passo 6.1.
+     - **Content type:** `application/json`.
+     - **Secret:** deixe em branco, porque o token já faz parte da URL.
+     - **SSL verification:** a URL é `http://`, então essa opção não se aplica. Se ela passar a ser `https://`, mantenha **Enable**.
+     - **Which events would you like to trigger this webhook?:** marque **Just the push event**.
+     - **Active:** marcado.
+  4. Clique em **Add webhook**.
+  
+  **6.3. Conferir se funcionou**
+  1. Na lista de webhooks, clique no webhook recém-criado → aba **Recent Deliveries**. O GitHub envia um `ping` logo na criação.
+  2. Um ícone verde com resposta `200` indica que o EasyPanel recebeu o aviso. Um ícone vermelho (timeout ou erro de conexão) costuma indicar que a porta `3000` do servidor não está acessível pela internet, já que o GitHub precisa alcançá-la.
+  3. Faça um push de teste na branch publicada e confira, na aba **Deployments** do EasyPanel, se um novo deploy começou sozinho.
+  
+  **Observações:**
+  - O GitHub dispara o webhook em push para **qualquer** branch, mas o EasyPanel sempre implanta a branch configurada em **Source**. Um push em outra branch apenas refaz o deploy da versão atual, sem prejuízo.
+  - Alternativa: a opção **Auto Deploy** do EasyPanel cria esse webhook sozinha, mas exige cadastrar um token do GitHub no EasyPanel. O webhook manual dispensa o token.
+  - Se um deploy automático falhar, os logs ficam na aba **Deployments**. Quando a falha é no build, em geral o site continua na última versão que subiu com sucesso.
 ---
 # regs
 
