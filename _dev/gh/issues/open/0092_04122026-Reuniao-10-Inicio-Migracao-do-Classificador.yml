@@ -3,7 +3,7 @@ title: '[04/12/2026] Reunião 10 - Início Migração do Classificador'
 state: O
 author: carloshob
 created: '2026-12-04T12:48:27Z'
-updated: '2026-12-04T13:03:50Z'
+updated: '2026-12-04T17:02:31Z'
 closed: null
 assignees:
 - carloshob
@@ -49,17 +49,9 @@ body: |-
   - @gabriel-amelo 
   - @GuilhermeReisSeplag 
   
-  ## Assuntos tratados
-  - Tópico 1
-  - Tópico 2
-  
   ## Dúvidas
-  - Decisão 1
-  - Decisão 2
-  
-  ## Ideias / Ações
-  - [ ] Pendência 1
-  - [ ] Pendência 2
+  - 1) O que significa o "Caminho de Build" no Easypanel?
+  - 2) 
   
 ---
 # regs
