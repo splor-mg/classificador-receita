@@ -20,6 +20,8 @@ Version numbers follow [Semantic Versioning](https://semver.org/).
 - `prepare --mode 2` builds the 13-digit code and also writes the legal base, the legal destination, and the managerial notes
 - `prepare --mode 3` collapses orphan description rows into the previous item's `receita_descricao` and writes `receita_cod`, `receita_nome`, `matriz` as `true`, and `receita_descricao` as UTF-8 CSV in `_dev/.archive`
 - `--complete-zeros` strips dots from `receita_cod` and right-pads with zeros to the mask width; without the flag, a shorter code still refuses and the message points to that option
+- The home page is public and shares one header with every future page. A visitor sees Sign in, and a staff user sees the management area and links to each maintenance list
+- `/gestao/` opens the Django admin, passing through the admin login when no one is signed in, and the admin shows the classifier name in its header
 
 ### Fixed
 

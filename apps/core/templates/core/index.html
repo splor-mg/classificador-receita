@@ -1,13 +1,24 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Classificador de Natureza de Receita - MG</title>
-</head>
-<body>
+{% extends "core/base.html" %}
+
+{% block content %}
+<section>
     <h1>Classificador de Natureza de Receita</h1>
-    <p>Estado de Minas Gerais</p>
-    <p>Bem-vindo ao sistema de gestão do classificador de receita.</p>
-</body>
-</html>
+    <p>Bem-vindo ao sistema de gestão do classificador de receita orçamentária do Estado de Minas Gerais.</p>
+</section>
+
+{% if user.is_staff %}
+<section>
+    <h2>Manutenção</h2>
+    <ul class="site-links">
+        <li><a href="{% url 'admin:core_itemclassificacao_changelist' %}">Itens de classificação</a></li>
+        <li><a href="{% url 'admin:core_nivelhierarquico_changelist' %}">Níveis hierárquicos</a></li>
+        <li><a href="{% url 'admin:core_classificacao_changelist' %}">Classificações</a></li>
+        <li><a href="{% url 'admin:core_serieclassificacao_changelist' %}">Séries de classificação</a></li>
+        <li><a href="{% url 'admin:core_versaoclassificacao_changelist' %}">Versões</a></li>
+        <li><a href="{% url 'admin:core_varianteclassificacao_changelist' %}">Variantes</a></li>
+        <li><a href="{% url 'admin:core_baselegaltecnica_changelist' %}">Bases legais e técnicas</a></li>
+        <li><a href="{% url 'admin:core_aliaslexico_changelist' %}">Lista de abreviações</a></li>
+    </ul>
+</section>
+{% endif %}
+{% endblock %}

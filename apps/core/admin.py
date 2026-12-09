@@ -102,6 +102,10 @@ from apps.core.admin_mixins import (
     transaction_time_sentinel_for_query,
 )
 
+admin.site.site_header = "Classificador de Natureza de Receita — MG"
+admin.site.site_title = "Classificador de Receita"
+admin.site.index_title = "Manutenção do classificador"
+
 
 @admin.register(SerieClassificacao)
 class SerieClassificacaoAdmin(

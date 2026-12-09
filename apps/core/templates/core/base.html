@@ -1,0 +1,40 @@
+{% load static %}<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Classificador de Natureza de Receita - MG{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'core/site.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="site-brand">
+            <a href="{% url 'index' %}">Classificador de Natureza de Receita</a>
+            <span>Estado de Minas Gerais</span>
+        </div>
+        <nav class="site-nav" aria-label="Navegação principal">
+            <a href="{% url 'index' %}">Início</a>
+            {% if user.is_authenticated %}
+                {% if user.is_staff %}
+                    <a href="{% url 'gestao' %}">Área de gestão</a>
+                {% endif %}
+                <span class="site-user">{{ user.get_username }}</span>
+                <form action="{% url 'admin:logout' %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit">Sair</button>
+                </form>
+            {% else %}
+                <a href="{% url 'gestao' %}">Entrar</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main class="site-main">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <p>Secretaria de Estado de Planejamento e Gestão de Minas Gerais</p>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,81 @@
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: #1f2933;
+    background: #f7f8fa;
+}
+
+.site-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 1.5rem;
+    background: #264b5d;
+    color: #fff;
+}
+
+.site-brand a {
+    color: #fff;
+    font-weight: 600;
+    font-size: 1.1rem;
+    text-decoration: none;
+}
+
+.site-brand span {
+    display: block;
+    font-size: 0.85rem;
+    opacity: 0.85;
+}
+
+.site-nav {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.site-nav a,
+.site-nav button {
+    color: #fff;
+    font: inherit;
+    text-decoration: none;
+}
+
+.site-nav form {
+    margin: 0;
+}
+
+.site-nav button {
+    padding: 0.25rem 0.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 4px;
+    background: transparent;
+    cursor: pointer;
+}
+
+.site-user {
+    opacity: 0.85;
+}
+
+.site-main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 1.5rem;
+}
+
+.site-links {
+    padding-left: 1.25rem;
+    line-height: 1.8;
+}
+
+.site-links a {
+    color: #264b5d;
+}
+
+.site-footer {
+    padding: 1rem 1.5rem;
+    font-size: 0.85rem;
+    color: #52606d;
+    text-align: center;
+}
