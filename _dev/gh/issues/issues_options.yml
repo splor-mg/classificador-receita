@@ -115,9 +115,9 @@ milestone:
     state: OPEN
     closed: ''
     author: carloshob
-    open_issues: 2
+    open_issues: 3
     closed_issues: 5
-    progress: 71.42857142857143
+    progress: 62.5
 
   - title: Implementação do Banco de Dados
     id: MI_kwDOQe67sM4A2VES

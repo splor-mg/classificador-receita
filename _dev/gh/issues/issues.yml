@@ -2,19 +2,19 @@ name: issues
 account: splor-mg
 
 data:
-  issues_amount: 86
-  issues_open: 39
+  issues_amount: 87
+  issues_open: 40
   issues_closed: 47
-  issues_closed_%: 55
-  issues_todo: 19
+  issues_closed_%: 54
+  issues_todo: 20
   issues_in_progress: 11
   issues_review: 0
   issues_waiting: 0
-  last_issue_id_created: 92
+  last_issue_id_created: 93
   last_issue_id_closed: 89
-  last_issue_created: '2026-12-04T12:48:27Z'
+  last_issue_created: '2026-12-09T17:50:36Z'
   last_issue_closed: '2026-11-17T20:08:06Z'
-  last_issue_updated: '2026-12-04T17:02:31Z'
+  last_issue_updated: '2026-12-09T17:51:55Z'
   last_user_auth: carloshob
 
 issues:
@@ -705,3 +705,11 @@ issues:
   created: '2026-12-04T12:48:27Z'
   closed: null
   url: https://github.com/splor-mg/classificador-receita/issues/92
+
+- number: 93
+  title: '[10/12/2026] Reunião 11 - Migração do Classificador - Parte 2'
+  status: OPEN
+  author: carloshob
+  created: '2026-12-09T17:50:36Z'
+  closed: null
+  url: https://github.com/splor-mg/classificador-receita/issues/93

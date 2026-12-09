@@ -1,0 +1,87 @@
+---
+title: '[10/12/2026] Reunião 11 - Migração do Classificador - Parte 2'
+state: O
+author: carloshob
+created: '2026-12-09T17:50:36Z'
+updated: '2026-12-09T17:51:55Z'
+closed: null
+assignees:
+- carloshob
+labels:
+- meeting
+type: 2 - Média
+projects:
+- name: Gestão à Vista AID
+  number: 13
+  id: PVT_kwDOByfrJc4AmH_f
+  Status: Todo
+  Projeto: Datamart
+  Data início: '2026-12-10'
+  Data de vencimento: '2026-12-10'
+  Planejado: null
+  tags: null
+milestone: Modelagem de Dados
+relationships:
+  parent: null
+  blocked_by: []
+  blocking: []
+  relates_to: []
+development:
+  pull_requests: []
+  branches: []
+---
+# description
+
+body: |-
+  ### Descrição
+  
+  [Gravação do encontro]().
+  
+  ## Pauta
+  - Conclusão da migração e testes iniciais
+  
+  ## Participantes
+  - Participante 1
+  - Participante 2
+  - @...
+  - @...
+  
+  ## Assuntos tratados
+  - Tópico 1
+  - Tópico 2
+  
+  ## Dúvidas
+  - Decisão 1
+  - Decisão 2
+  
+  ## Ideias / Ações
+  - [ ] Pendência 1
+  - [ ] Pendência 2
+  
+---
+# regs
+
+- date: 2026-12-09T17:50:37Z
+  reg: label:added:meeting
+  author: carloshob
+
+- date: 2026-12-09T17:50:38Z
+  reg: project:added:project
+  author: carloshob
+
+- date: 2026-12-09T17:50:40Z
+  reg: project:status_changed:unknown-project:unknown
+  author: github-project-automation[bot]
+
+- date: 2026-12-09T17:51:34Z
+  reg: assignee:added:carloshob
+  author: carloshob
+
+- date: 2026-12-09T17:51:40Z
+  reg: project:status_changed:unknown-project:unknown
+  author: carloshob
+
+- date: 2026-12-09T17:51:55Z
+  reg: milestone:added:Modelagem de Dados
+  author: carloshob
+---

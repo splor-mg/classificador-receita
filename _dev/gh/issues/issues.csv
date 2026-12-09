@@ -85,3 +85,4 @@ issue_number,status,author,created,closed,title
 90,OPEN,carloshob,2026-11-24T15:29:48Z,,(normalize) Acrescentar normalização em caixa de título a partir de CSV
 91,OPEN,carloshob,2026-11-26T13:25:16Z,,(transform) Formar o arquivo do item pela máscara da classificação
 92,OPEN,carloshob,2026-12-04T12:48:27Z,,[04/12/2026] Reunião 10 - Início Migração do Classificador
+93,OPEN,carloshob,2026-12-09T17:50:36Z,,[10/12/2026] Reunião 11 - Migração do Classificador - Parte 2
