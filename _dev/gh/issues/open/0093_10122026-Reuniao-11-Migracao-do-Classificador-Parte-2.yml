@@ -41,14 +41,11 @@ body: |-
   - Conclusão da migração e testes iniciais
   
   ## Participantes
-  - Participante 1
-  - Participante 2
-  - @...
-  - @...
-  
-  ## Assuntos tratados
-  - Tópico 1
-  - Tópico 2
+  - @carloshob
+  - @Laura-Dilly 
+  - @gabriel-amelo 
+  - @GuilhermeReisSeplag 
+   
   
   ## Dúvidas
   - Decisão 1
@@ -58,6 +55,97 @@ body: |-
   - [ ] Pendência 1
   - [ ] Pendência 2
   
+  ## Etapas
+  
+  No EasyPanel, em vez de rodar tudo na máquina local (`runserver` + SQLite), montamos um **Projeto** com **dois serviços** conversando entre si numa rede interna:
+  1. Um serviço de **Banco de Dados (PostgreSQL)**.
+  2. Um serviço de **App (o Django)**, construído a partir do `Dockerfile` do repositório.
+  
+  ### 1. Criar o Projeto e configurar o Banco de Dados
+  1. No EasyPanel, clique em **Create Project** (ex.: `classificador-receita`).
+  2. Dentro do projeto, clique em **+ Service** → **Postgres**.
+  3. Dê um nome ao serviço (ex.: `db` ou `classificador-receita-banco`).
+  4. O EasyPanel vai criar o banco automaticamente e exibir as credenciais de conexão na aba **Overview / Credentials**:
+     - **Database**, **User**, **Password**
+     - **Internal Host** (nome do serviço na rede interna do EasyPanel, ex.: `classificador-receita_db`) e **Port** (`5432`)
+     - Ou uma **Internal Connection URL** pronta (`postgres://usuario:senha@host-interno:5432/banco`).
+  
+  > **Importante:** use sempre o **host/URL interno** (rede interna do EasyPanel), não o externo. É mais seguro e não precisa expor a porta `5432` para a internet.
+  
+  ### 2. Criar o serviço do App (`classificador-receita`)
+  1. No mesmo projeto, clique em **+ Service** → **App** (ex.: `web` ou `classificador-receita`).
+  2. Na aba **Source** → **GitHub**:
+     - Conecte a conta/repositório `splor-mg/classificador-receita`.
+     - Escolha a **branch** que deseja publicar (ex.: `main` ou `migracao`).
+     - Em **Build**, selecione **Dockerfile** e mantenha o caminho `./Dockerfile`.
+     - O `Dockerfile` já instala as dependências com Poetry, executa `collectstatic`, expõe a porta `8000` e inicia o `docker/entrypoint.sh`, que roda `python manage.py migrate --noinput` e sobe o **Gunicorn** (substituto de produção do `runserver`).
+  
+  ### 3. Configurar as Variáveis de Ambiente (aba **Environment**)
+  No serviço do App, abra a aba **Environment** e preencha (baseado no `.env.example` do repositório):
+  
+  ```env
+  DEBUG=0
+  SECRET_KEY=<gere-uma-chave-longa-e-aleatoria>
+  ALLOWED_HOSTS=<seu-dominio-do-easypanel>,localhost
+  CSRF_TRUSTED_ORIGINS=https://<seu-dominio-do-easypanel>
+  PORT=8000
+  ```
+    **DEBUG=0**
+    - O que é: Liga (1) ou desliga (0) o modo de depuração do Django.
+    - Como configurar: No EasyPanel (fora da sua máquina), coloque sempre 0. Se ficar 1, qualquer erro na página mostra código-fonte, variáveis e configurações internas para quem acessar.
+  
+    **SECRET_KEY=...**
+    - O que é: Uma senha criptográfica interna que o Django usa para assinar sessões de login, cookies e tokens de segurança. Nunca deve ser versionada no GitHub.
+    - Como gerar: Rode este comando no seu terminal (pode ser aqui no WSL mesmo) e copie o resultado:
+      ```bash
+      python3 -c "import secrets; print(secrets.token_urlsafe(50))"
+      ```
+      Ele vai imprimir uma string longa e aleatória (tipo k8f9X_2mQ...). Cole esse valor inteiro depois do SECRET_KEY= na aba Environment do EasyPanel (e, se quiser, guarde uma cópia no Bitwarden).
+  
+    **ALLOWED_HOSTS=...**
+    - O que é: Lista de domínios permitidos para o Django aceitar requisições externas. No EasyPanel, é o proxy reverso do próprio EasyPanel (com HTTPS).
+    - Como configurar: Adicione o domínio do EasyPanel (ex.: `classificador.exemplo.gov.br`) e `localhost`. Se não tiver um domínio, coloque apenas `localhost`.
+  
+    **CSRF_TRUSTED_ORIGINS=...**
+    - O que é: Lista de URLs confiáveis para o Django aceitar requisições CSRF externas. No EasyPanel, é o proxy reverso do próprio EasyPanel (com HTTPS).
+    - Como configurar: Adicione o domínio do EasyPanel (ex.: `https://classificador.seudominio.gov.br`) e `https://localhost`. Se não tiver um domínio, coloque apenas `https://localhost`.
+
+    **PORT=8000**
+    - O que é: A porta interna em que o servidor web (Gunicorn) vai escutar dentro do container.
+    - Como configurar: Mantenha 8000, porque é a porta que já está declarada no Dockerfile (EXPOSE 8000) e no docker/entrypoint.sh. Na aba Domains do EasyPanel, aponte o domínio para essa mesma porta 8000.
+
+  Para conectar ao PostgreSQL, use **uma** das duas formas (com os dados do passo 1):
+  
+  - **Opção A (mais simples — URL única):**
+    ```env
+    DATABASE_URL=postgres://<USER>:<PASSWORD>@<INTERNAL_HOST>:5432/<DB>
+    ```
+  - **Opção B (variáveis separadas):**
+    ```env
+    POSTGRES_DB=<DB>
+    POSTGRES_USER=<USER>
+    POSTGRES_PASSWORD=<PASSWORD>
+    POSTGRES_HOST=<INTERNAL_HOST>
+    POSTGRES_PORT=5432
+    ```
+  
+  > **Atenção:** não defina `USE_SQLITE=1` no EasyPanel (deixe ausente ou `0`), senão o Django ignora o PostgreSQL.
+  
+  ### 4. Fazer o Deploy e rodar os comandos iniciais
+  1. Clique em **Deploy** no serviço do App. O EasyPanel vai baixar o repo, construir a imagem Docker, rodar as migrations automaticamente e subir o servidor na porta `8000`.
+  2. Como o `docker/entrypoint.sh` roda **apenas** `migrate` (não carrega seeds nem cria usuário sozinho), depois que o container estiver rodando (`Running`), abra a aba **Console** do serviço do App no EasyPanel para rodar os comandos pontuais que precisar, por exemplo:
+     - Criar superusuário: `python manage.py createsuperuser`
+     - Carregar seeds, se for o caso, pelos comandos do projeto.
+  
+  ### 5. Como acessar a página web (equivalente ao `http://127.0.0.1:8000/`)
+  No EasyPanel o acesso externo passa pelo proxy reverso do próprio EasyPanel (com HTTPS), que repassa para a porta `8000` do container:
+  
+  1. No serviço do App, vá na aba **Domains**.
+  2. O EasyPanel normalmente já cria um domínio padrão (ou clique em **Add Domain** para adicionar um domínio/subdomínio próprio, ex.: `classificador.seudominio.gov.br`).
+  3. Confira se o domínio está configurado para encaminhar para a porta **`8000`** (mesmo valor de `PORT` e `EXPOSE 8000` no `Dockerfile`) com **HTTPS** ativado.
+  4. Garanta que esse exato domínio esteja em `ALLOWED_HOSTS` (sem `https://`) e em `CSRF_TRUSTED_ORIGINS` (com `https://`) na aba **Environment** — se mudou alguma variável, clique em **Deploy** novamente.
+  
+  Depois disso, basta abrir `https://<seu-dominio>/` (ou `https://<seu-dominio>/admin/`) no navegador.
 ---
 # regs
 
