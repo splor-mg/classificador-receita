@@ -2,19 +2,19 @@ name: issues
 account: splor-mg
 
 data:
-  issues_amount: 87
-  issues_open: 40
+  issues_amount: 88
+  issues_open: 41
   issues_closed: 47
-  issues_closed_%: 54
+  issues_closed_%: 53
   issues_todo: 20
   issues_in_progress: 11
   issues_review: 0
   issues_waiting: 0
-  last_issue_id_created: 93
+  last_issue_id_created: 94
   last_issue_id_closed: 89
-  last_issue_created: '2026-12-09T17:50:36Z'
+  last_issue_created: '2026-12-09T20:43:50Z'
   last_issue_closed: '2026-11-17T20:08:06Z'
-  last_issue_updated: '2026-12-09T19:15:03Z'
+  last_issue_updated: '2026-12-09T20:43:53Z'
   last_user_auth: carloshob
 
 issues:
@@ -713,3 +713,11 @@ issues:
   created: '2026-12-09T17:50:36Z'
   closed: null
   url: https://github.com/splor-mg/classificador-receita/issues/93
+
+- number: 94
+  title: (admin) Exportar itens selecionados para .xlsx no lugar da remoção em massa
+  status: OPEN
+  author: carloshob
+  created: '2026-12-09T20:43:50Z'
+  closed: null
+  url: https://github.com/splor-mg/classificador-receita/issues/94

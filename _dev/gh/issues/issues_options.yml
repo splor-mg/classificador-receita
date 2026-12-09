@@ -144,9 +144,9 @@ milestone:
     state: OPEN
     closed: ''
     author: carloshob
-    open_issues: 6
+    open_issues: 7
     closed_issues: 15
-    progress: 71.42857142857143
+    progress: 68.18181818181817
 
   - title: SGDB - App Web de Gestão
     id: MI_kwDOQe67sM4A2VEX

@@ -1,0 +1,108 @@
+---
+title: (admin) Exportar itens selecionados para .xlsx no lugar da remoção em massa
+state: O
+author: carloshob
+created: '2026-12-09T20:43:50Z'
+updated: '2026-12-09T20:43:53Z'
+closed: null
+assignees:
+- carloshob
+labels:
+- new-feature
+type: null
+projects:
+- name: Gestão à Vista AID
+  number: 13
+  id: PVT_kwDOByfrJc4AmH_f
+  Status: Backlog
+  Projeto: null
+  Planejado: null
+  Data início: null
+  Data de vencimento: null
+  tags: null
+milestone: Migração de Dados
+relationships:
+  parent: null
+  blocked_by: []
+  blocking: []
+  relates_to: []
+development:
+  pull_requests: []
+  branches: []
+---
+# description
+
+body: |-
+  Uma pessoa que mantém o classificador passa a exportar, na lista de Itens de classificação do admin, os registros selecionados para uma planilha .xlsx com a tabela completa de metadados, e deixa de ter ali a ação padrão de remover itens selecionados.
+  
+  ## Contexto
+  
+  A lista de Itens de classificação oferece na barra de ações apenas a ação padrão do Django, Remover itens de classificação selecionados. Essa ação apaga fisicamente os registros e, pelo AutoExportAdminMixin, reescreve o seed do recurso, o que contraria o modelo bitemporal, em que a correção de um item se faz por bloqueio ou nova vigência. Ao mesmo tempo, quem mantém o classificador não tem como levar um recorte da lista para conferência fora do sistema. O exportador atual usa COPY do PostgreSQL, exporta a tabela inteira e não serve a uma seleção nem ao SQLite.
+  
+  ## Objetivo
+  
+  Existir, na lista de Itens de classificação, uma ação Exportar para .xlsx que entregue os registros selecionados nas colunas de export_columns do registro bitemporal, com uma aba de metadados lida do schema, e não existir mais ali a ação Remover itens selecionados.
+  
+  ## Escopo
+  
+  **Inclui:**
+  
+  - Retirar delete_selected apenas de ItemClassificacaoAdmin.
+  - Ação Exportar para .xlsx para os registros selecionados, montada pelo ORM, em PostgreSQL e SQLite.
+  - Aba itens com os 18 nomes técnicos de item_classificacao no cabeçalho, na ordem do schema, e uma linha por registro selecionado.
+  - Aba metadados com uma linha por coluna: nome, título e descrição de schemas/item_classificacao.yaml.
+  - Células nativas: ausência como célula vazia, inclusive NULL e -; vigência como data; registro como data e hora no fuso da aplicação, sem microssegundos; matriz e item_gerado como booleano.
+  - Chaves estrangeiras pelo atributo semântico do registro, como no seed.
+  - Texto iniciado por =, +, - ou @ gravado como texto, sem virar fórmula.
+  - Ação disponível a quem tem permissão de visualização de item.
+  - Testes, entrada no CHANGELOG e nota em spec_django.md.
+  
+  **Não inclui:**
+  
+  - Retirar a remoção em massa das outras sete listas do admin.
+  - Exportar para .xlsx nas outras listas.
+  - Alterar o exportador de seed CSV ou o formato do seed.
+  - Filtrar a seleção por vigência ou registro corrente.
+  
+  ## Critérios de aceite
+  
+  - [ ] A barra de ações de Itens de classificação não mostra Remover itens de classificação selecionados.
+  - [ ] As outras sete listas continuam mostrando a ação de remoção.
+  - [ ] Selecionar dois itens e exportar entrega um .xlsx com as abas itens e metadados, e duas linhas de dados na aba itens.
+  - [ ] O cabeçalho da aba itens traz os 18 nomes de item_classificacao, na ordem do schema.
+  - [ ] A aba metadados traz nome, título e descrição de cada coluna, iguais aos do schema.
+  - [ ] Um item sem data_vigencia_fim gera célula vazia, e data_vigencia_inicio sai como data do Excel.
+  - [ ] Um nome iniciado por = sai como texto na planilha.
+  - [ ] Um usuário só com permissão de visualização consegue exportar.
+  - [ ] A exportação funciona no SQLite.
+  
+  ## Notas
+  
+  - **Escopo:** admin
+  - **Fonte das colunas:** export_columns de item_classificacao em bitemporal_registry.py.
+  - **Fonte dos metadados:** schemas/item_classificacao.yaml.
+  - **Fora deste issue:** remoção em massa e exportação nas outras listas do admin.
+  
+  ## Trabalho relacionado
+  
+  | Tipo       | Referência |
+  | ---------- | ---------- |
+  | Concepção  | —          |
+  | Parent     | —          |
+  | Blocks     | —          |
+  | Blocked by | —          |
+---
+# regs
+
+- date: 2026-12-09T20:43:50Z
+  reg: assignee:added:carloshob
+  author: carloshob
+
+- date: 2026-12-09T20:43:51Z
+  reg: label:added:new-feature
+  author: carloshob
+
+- date: 2026-12-09T20:43:53Z
+  reg: milestone:added:Migração de Dados
+  author: carloshob
+---
