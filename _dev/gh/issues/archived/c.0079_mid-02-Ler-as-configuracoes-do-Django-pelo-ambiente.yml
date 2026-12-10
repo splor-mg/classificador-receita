@@ -1,17 +1,26 @@
 ---
 title: '[mid-02] Ler as configurações do Django pelo ambiente'
-state: O
+state: C
 author: carloshob
 created: '2026-09-30T17:13:31Z'
-updated: '2026-09-30T18:11:22Z'
-closed: null
+updated: '2026-12-10T14:33:41Z'
+closed: '2026-12-10T14:33:41Z'
 assignees:
 - carloshob
 labels:
 - new-feature
-type: null
-projects: []
-milestone: null
+type: 2 - Média
+projects:
+- name: Gestão à Vista AID
+  number: 13
+  id: PVT_kwDOByfrJc4AmH_f
+  Status: Done
+  Projeto: Datamart
+  Data início: '2026-12-01'
+  Data de vencimento: '2026-12-31'
+  Planejado: Sim
+  tags: null
+milestone: Migração de Dados
 relationships:
   parent: null
   blocked_by: []
@@ -52,4 +61,34 @@ body: |-
 - date: 2026-09-30T18:11:22Z
   reg: title:changed:"[mid-06] Carregar os dados e criar as contas de manutenção":"[mid-02] Ler as configurações do Django pelo ambiente"
   author: carloshob
+
+- date: 2026-12-10T14:33:17Z
+  reg: project:added:project
+  author: carloshob
+
+- date: 2026-12-10T14:33:19Z
+  reg: project:status_changed:unknown-project:unknown
+  author: github-project-automation[bot]
+
+- date: 2026-12-10T14:33:21Z
+  reg: project:status_changed:unknown-project:unknown
+  author: carloshob
+
+- date: 2026-12-10T14:33:37Z
+  reg: milestone:added:Migração de Dados
+  author: carloshob
+
+- date: 2026-12-10T14:33:41Z
+  reg: comment
+  author: carloshob
+  body: |-
+    Concluído na reunião de [10/12/2026](https://github.com/splor-mg/classificador-receita/issues/93)
+
+- date: 2026-12-10T14:33:41Z
+  reg: state:closed
+  author: carloshob
+
+- date: 2026-12-10T14:33:43Z
+  reg: project:status_changed:unknown-project:unknown
+  author: github-project-automation[bot]
 ---

@@ -1,10 +1,10 @@
 ---
 title: (normalize) Acrescentar normalização em caixa de título a partir de CSV
-state: O
+state: C
 author: carloshob
 created: '2026-11-24T15:29:48Z'
-updated: '2026-11-24T16:53:57Z'
-closed: null
+updated: '2026-12-10T14:38:46Z'
+closed: '2026-12-10T14:38:46Z'
 assignees:
 - carloshob
 labels:
@@ -14,10 +14,10 @@ projects:
 - name: Gestão à Vista AID
   number: 13
   id: PVT_kwDOByfrJc4AmH_f
-  Status: Todo
+  Status: Done
   Projeto: Datamart
-  Data início: '2026-11-01'
-  Data de vencimento: '2026-11-30'
+  Data início: '2026-12-01'
+  Data de vencimento: '2026-12-31'
   Planejado: null
   tags: null
 milestone: Migração de Dados
@@ -25,7 +25,8 @@ relationships:
   parent: null
   blocked_by: []
   blocking: []
-  relates_to: []
+  relates_to:
+  - '#91'
 development:
   pull_requests: []
   branches: []
@@ -111,6 +112,14 @@ body: |-
   author: carloshob
 
 - date: 2026-11-24T16:53:57Z
+  reg: project:status_changed:unknown-project:unknown
+  author: github-project-automation[bot]
+
+- date: 2026-12-10T14:38:46Z
+  reg: state:closed
+  author: carloshob
+
+- date: 2026-12-10T14:38:48Z
   reg: project:status_changed:unknown-project:unknown
   author: github-project-automation[bot]
 ---

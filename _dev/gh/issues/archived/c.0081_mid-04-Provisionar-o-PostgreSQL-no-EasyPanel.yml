@@ -1,17 +1,26 @@
 ---
 title: '[mid-04] Provisionar o PostgreSQL no EasyPanel'
-state: O
+state: C
 author: carloshob
 created: '2026-09-30T17:13:38Z'
-updated: '2026-09-30T18:11:19Z'
-closed: null
+updated: '2026-12-10T14:35:06Z'
+closed: '2026-12-10T14:35:05Z'
 assignees:
 - carloshob
 labels:
 - new-feature
-type: null
-projects: []
-milestone: null
+type: 2 - Média
+projects:
+- name: Gestão à Vista AID
+  number: 13
+  id: PVT_kwDOByfrJc4AmH_f
+  Status: Done
+  Projeto: Datamart
+  Planejado: Sim
+  Data início: '2026-12-01'
+  Data de vencimento: '2026-12-31'
+  tags: null
+milestone: Migração de Dados
 relationships:
   parent: null
   blocked_by: []
@@ -52,4 +61,34 @@ body: |-
 - date: 2026-09-30T18:11:19Z
   reg: title:changed:"[mid-07] Entregar o link do Django a um mantenedor da AID":"[mid-04] Provisionar o PostgreSQL no EasyPanel"
   author: carloshob
+
+- date: 2026-12-10T14:34:44Z
+  reg: project:added:project
+  author: carloshob
+
+- date: 2026-12-10T14:34:46Z
+  reg: project:status_changed:unknown-project:unknown
+  author: github-project-automation[bot]
+
+- date: 2026-12-10T14:34:51Z
+  reg: project:status_changed:unknown-project:unknown
+  author: carloshob
+
+- date: 2026-12-10T14:34:59Z
+  reg: milestone:added:Migração de Dados
+  author: carloshob
+
+- date: 2026-12-10T14:35:05Z
+  reg: comment
+  author: carloshob
+  body: |-
+    Concluído na reunião de [10/12/2026](https://github.com/splor-mg/classificador-receita/issues/93)
+
+- date: 2026-12-10T14:35:06Z
+  reg: state:closed
+  author: carloshob
+
+- date: 2026-12-10T14:35:07Z
+  reg: project:status_changed:unknown-project:unknown
+  author: github-project-automation[bot]
 ---

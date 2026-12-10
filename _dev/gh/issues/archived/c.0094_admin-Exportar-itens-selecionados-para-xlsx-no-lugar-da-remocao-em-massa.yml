@@ -1,10 +1,10 @@
 ---
 title: (admin) Exportar itens selecionados para .xlsx no lugar da remoção em massa
-state: O
+state: C
 author: carloshob
 created: '2026-12-09T20:43:50Z'
-updated: '2026-12-09T20:44:44Z'
-closed: null
+updated: '2026-12-10T14:40:30Z'
+closed: '2026-12-10T14:40:30Z'
 assignees:
 - carloshob
 labels:
@@ -14,7 +14,7 @@ projects:
 - name: Gestão à Vista AID
   number: 13
   id: PVT_kwDOByfrJc4AmH_f
-  Status: Todo
+  Status: Done
   Projeto: Datamart
   Data início: '2026-12-10'
   Data de vencimento: '2026-12-31'
@@ -117,4 +117,12 @@ body: |-
 - date: 2026-12-09T20:44:47Z
   reg: project:status_changed:unknown-project:unknown
   author: carloshob
+
+- date: 2026-12-10T14:40:31Z
+  reg: state:closed
+  author: carloshob
+
+- date: 2026-12-10T14:40:33Z
+  reg: project:status_changed:unknown-project:unknown
+  author: github-project-automation[bot]
 ---

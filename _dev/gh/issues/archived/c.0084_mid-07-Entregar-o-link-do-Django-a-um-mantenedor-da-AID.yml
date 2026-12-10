@@ -1,10 +1,10 @@
 ---
 title: '[mid-07] Entregar o link do Django a um mantenedor da AID'
-state: O
+state: C
 author: carloshob
 created: '2026-09-30T18:12:04Z'
-updated: '2026-10-01T10:46:10Z'
-closed: null
+updated: '2026-12-10T14:37:46Z'
+closed: '2026-12-10T14:37:46Z'
 assignees:
 - carloshob
 labels:
@@ -14,23 +14,12 @@ projects:
 - name: Gestão à Vista AID
   number: 13
   id: PVT_kwDOByfrJc4AmH_f
-  Status: Todo
+  Status: Done
   Projeto: Datamart
   Planejado: Sim
-  Data início: '2026-09-01'
-  Data de vencimento: '2026-09-30'
-  tags: loa-2027
-- name: Gestão Gabinete SPLOR
-  number: 16
-  id: PVT_kwDOByfrJc4A_Psy
-  Status: null
-  Priority: null
-  Size: null
-  Estimate: null
-  Iteration: null
-  Start date: null
-  End date: null
-  Tema: null
+  Data início: '2026-12-01'
+  Data de vencimento: '2026-12-31'
+  tags: null
 milestone: Migração de Dados
 relationships:
   parent: '#96'
@@ -139,5 +128,15 @@ body: |-
 
 - date: 2026-10-02T15:26:57Z
   reg: project:added:project
+  author: carloshob
+
+- date: 2026-12-10T14:37:46Z
+  reg: comment
+  author: carloshob
+  body: |-
+    Concluído na reunião de [10/12/2026](https://github.com/splor-mg/classificador-receita/issues/93)
+
+- date: 2026-12-10T14:37:46Z
+  reg: state:closed
   author: carloshob
 ---

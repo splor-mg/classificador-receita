@@ -1,10 +1,10 @@
 ---
-title: '[10/12/2026] Reunião 11 - Migração do Classificador - Parte 2'
-state: O
+title: '[10/12/2026] Reunião 13 - Migração do Classificador - Parte 2'
+state: C
 author: carloshob
 created: '2026-12-09T17:50:36Z'
-updated: '2026-12-09T20:57:18Z'
-closed: null
+updated: '2026-12-10T14:30:54Z'
+closed: '2026-12-10T14:30:54Z'
 assignees:
 - carloshob
 labels:
@@ -14,11 +14,11 @@ projects:
 - name: Gestão à Vista AID
   number: 13
   id: PVT_kwDOByfrJc4AmH_f
-  Status: Todo
+  Status: Done
   Projeto: Datamart
   Data início: '2026-12-10'
   Data de vencimento: '2026-12-10'
-  Planejado: null
+  Planejado: Sim
   tags: null
 milestone: Modelagem de Dados
 relationships:
@@ -33,10 +33,15 @@ development:
 # description
 
 body: |-
-  _[ [Gravação do encontro]() | [Reunião anterior](https://github.com/splor-mg/classificador-receita/issues/92) | [Próxima reunião](https://github.com/splor-mg/classificador-receita/issues/) ]_
+  _[ [Gravação do encontro](https://youtu.be/eH7VDV-Inqw) | [Reunião anterior](https://github.com/splor-mg/classificador-receita/issues/92) | [Próxima reunião](https://github.com/splor-mg/classificador-receita/issues/) ]_
+  
+  ## Descrição
+  
+  Encontro destinado à conclusão da migração do repositório para o servidor Azure e gerenciamento pelo EasyPanel.
   
   ## Pauta
-  - Conclusão da migração e testes iniciais
+  - Conclusão da migração e disponibilização do app do classificador
+  - Realização de testes iniciais
   
   ## Participantes
   - @carloshob
@@ -202,5 +207,17 @@ body: |-
 
 - date: 2026-12-09T17:51:55Z
   reg: milestone:added:Modelagem de Dados
+  author: carloshob
+
+- date: 2026-12-10T13:58:19Z
+  reg: title:changed:"[10/12/2026] Reunião 11 - Migração do Classificador - Parte 2":"[10/12/2026] Reunião 13 - Migração do Classificador - Parte 2"
+  author: carloshob
+
+- date: 2026-12-10T14:30:53Z
+  reg: project:status_changed:unknown-project:unknown
+  author: carloshob
+
+- date: 2026-12-10T14:30:55Z
+  reg: state:closed
   author: carloshob
 ---

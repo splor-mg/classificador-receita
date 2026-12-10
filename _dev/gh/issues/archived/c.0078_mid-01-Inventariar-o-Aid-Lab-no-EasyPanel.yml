@@ -1,17 +1,26 @@
 ---
 title: '[mid-01] Inventariar o Aid-Lab no EasyPanel'
-state: O
+state: C
 author: carloshob
 created: '2026-09-30T17:13:21Z'
-updated: '2026-09-30T18:11:30Z'
-closed: null
+updated: '2026-12-10T14:32:56Z'
+closed: '2026-12-10T14:32:55Z'
 assignees:
 - carloshob
 labels:
 - new-feature
-type: null
-projects: []
-milestone: null
+type: 2 - Média
+projects:
+- name: Gestão à Vista AID
+  number: 13
+  id: PVT_kwDOByfrJc4AmH_f
+  Status: Done
+  Projeto: Datamart
+  Data início: '2026-12-01'
+  Data de vencimento: '2026-12-31'
+  Planejado: null
+  tags: null
+milestone: Migração de Dados
 relationships:
   parent: null
   blocked_by:
@@ -56,4 +65,34 @@ body: |-
 - date: 2026-09-30T21:45:58Z
   reg: relationship:blocked_by_added
   author: carloshob
+
+- date: 2026-12-10T14:31:49Z
+  reg: project:added:project
+  author: carloshob
+
+- date: 2026-12-10T14:31:50Z
+  reg: project:status_changed:unknown-project:unknown
+  author: github-project-automation[bot]
+
+- date: 2026-12-10T14:31:57Z
+  reg: project:status_changed:unknown-project:unknown
+  author: carloshob
+
+- date: 2026-12-10T14:32:17Z
+  reg: milestone:added:Migração de Dados
+  author: carloshob
+
+- date: 2026-12-10T14:32:55Z
+  reg: comment
+  author: carloshob
+  body: |-
+    Concluído na reunião de [10/12/2026](https://github.com/splor-mg/classificador-receita/issues/93)
+
+- date: 2026-12-10T14:32:56Z
+  reg: state:closed
+  author: carloshob
+
+- date: 2026-12-10T14:32:58Z
+  reg: project:status_changed:unknown-project:unknown
+  author: github-project-automation[bot]
 ---

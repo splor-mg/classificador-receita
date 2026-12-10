@@ -1,10 +1,10 @@
 ---
 title: '[01/06/2026] Reunião 09 - Operacionalização do MLP - 2'
-state: O
+state: C
 author: carloshob
 created: '2026-05-27T18:21:30Z'
-updated: '2026-12-09T19:17:01Z'
-closed: null
+updated: '2026-12-10T13:56:45Z'
+closed: '2026-12-10T13:53:49Z'
 assignees:
 - carloshob
 labels:
@@ -14,7 +14,7 @@ projects:
 - name: Gestão à Vista AID
   number: 13
   id: PVT_kwDOByfrJc4AmH_f
-  Status: In Progress
+  Status: Done
   Projeto: Datamart
   Planejado: Sim
   Data início: '2026-06-01'
@@ -34,8 +34,7 @@ development:
 # description
 
 body: |-
-  _[ [Gravação do encontro]() | [Reunião anterior](https://github.com/splor-mg/classificador-receita/issues/71) | [Próxima reunião](https://github.com/splor-mg/classificador-receita/issues/92) ]_
-  
+  _[ [Gravação do encontro](https://youtu.be/8NgEKNr5s44) | [Reunião anterior](https://github.com/splor-mg/classificador-receita/issues/71) | [Próxima reunião](https://github.com/splor-mg/classificador-receita/issues/73) ]_
   ### Descrição
   
   Encontro da série **Operacionalização do MLP** dedicado ao início do **uso assistido** das ferramentas e protocolos já implementados no gerenciador (Django Admin). 

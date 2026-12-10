@@ -1,10 +1,10 @@
 ---
-title: '[04/12/2026] Reunião 10 - Início Migração do Classificador'
-state: O
+title: '[04/12/2026] Reunião 12 - Início Migração do Classificador'
+state: C
 author: carloshob
 created: '2026-12-04T12:48:27Z'
-updated: '2026-12-09T19:16:15Z'
-closed: null
+updated: '2026-12-10T14:11:45Z'
+closed: '2026-12-10T13:59:34Z'
 assignees:
 - carloshob
 labels:
@@ -14,11 +14,11 @@ projects:
 - name: Gestão à Vista AID
   number: 13
   id: PVT_kwDOByfrJc4AmH_f
-  Status: Backlog
+  Status: Done
   Projeto: Datamart
   Data início: '2026-12-04'
   Data de vencimento: '2026-12-04'
-  Planejado: null
+  Planejado: Sim
   tags: null
 milestone: Migração de Dados
 relationships:
@@ -33,11 +33,11 @@ development:
 # description
 
 body: |-
-  _[ [Gravação do encontro]() | [Reunião anterior](https://github.com/splor-mg/classificador-receita/issues/72) | [Próxima reunião](https://github.com/splor-mg/classificador-receita/issues/93) ]_
+  _[ [Gravação do encontro](https://youtu.be/KBzp4gW2lmE) | [Reunião anterior](https://github.com/splor-mg/classificador-receita/issues/74) | [Próxima reunião](https://github.com/splor-mg/classificador-receita/issues/93) ]_
   
   ### Descrição
   
-  Encontro destinado à migração do repositório para o servidor Azure
+  Encontro destinado à migração do repositório para o servidor Azure e gerenciamento pelo EasyPanel.
   
   ## Pauta
   - configuração do Easy Panel para sincronização com repositório
@@ -74,5 +74,21 @@ body: |-
 
 - date: 2026-12-04T12:51:26Z
   reg: milestone:added:Migração de Dados
+  author: carloshob
+
+- date: 2026-12-10T13:52:56Z
+  reg: title:changed:"[04/12/2026] Reunião 10 - Início Migração do Classificador":"[04/12/2026] Reunião 11 - Início Migração do Classificador"
+  author: carloshob
+
+- date: 2026-12-10T13:53:12Z
+  reg: title:changed:"[04/12/2026] Reunião 11 - Início Migração do Classificador":"[04/12/2026] Reunião 12 - Início Migração do Classificador"
+  author: carloshob
+
+- date: 2026-12-10T13:59:33Z
+  reg: project:status_changed:unknown-project:unknown
+  author: carloshob
+
+- date: 2026-12-10T13:59:34Z
+  reg: state:closed
   author: carloshob
 ---
