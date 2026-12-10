@@ -1,0 +1,82 @@
+/* Identidade visual GovTech (MG) harmonizada com a página inicial.
+ * Altera apenas a paleta de cores e acabamentos leves, sem mexer na estrutura do Admin.
+ */
+
+:root,
+html[data-theme="light"] {
+    --primary: #114b5f;
+    --secondary: #0c3b4c;
+    --accent: #ffffff;
+    --primary-fg: #ffffff;
+
+    --body-fg: #0d2b45;
+    --body-bg: #f4f7fa;
+    --body-quiet-color: #52606d;
+    --body-medium-color: #334e68;
+    --body-loud-color: #0d2b45;
+
+    --header-color: #ffffff;
+    --header-branding-color: #ffffff;
+    --header-bg: #114b5f;
+    --header-link-color: #ffffff;
+
+    --breadcrumbs-fg: #52606d;
+    --breadcrumbs-link-fg: #114b5f;
+    --breadcrumbs-bg: #e9f1f7;
+
+    --link-fg: #114b5f;
+    --link-hover-color: #0c3b4c;
+    --link-selected-fg: #0c3b4c;
+
+    --hairline-color: #dce5ee;
+    --border-color: #cbd7e3;
+
+    --darkened-bg: #ffffff;
+    --selected-bg: #e6f0f4;
+    --selected-row: #ebf4f8;
+
+    --button-fg: #ffffff;
+    --button-bg: #114b5f;
+    --button-hover-bg: #0c3b4c;
+    --default-button-bg: #114b5f;
+    --default-button-hover-bg: #0c3b4c;
+
+    --font-family-primary: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+#header {
+    box-shadow: 0 2px 8px rgba(13, 43, 69, 0.14);
+}
+
+#site-name {
+    font-weight: 600;
+}
+
+#site-name a:link,
+#site-name a:visited {
+    color: #ffffff;
+}
+
+div.breadcrumbs {
+    border-bottom: 1px solid var(--hairline-color);
+}
+
+.button,
+input[type="submit"],
+input[type="button"],
+.submit-row input,
+a.button {
+    border-radius: 6px;
+}
+
+.object-tools a:link,
+.object-tools a:visited {
+    border-radius: 999px;
+    background: #114b5f;
+    color: #ffffff;
+}
+
+.object-tools a:hover,
+.object-tools a:focus {
+    background: #0c3b4c;
+}
