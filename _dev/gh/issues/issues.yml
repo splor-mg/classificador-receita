@@ -2,19 +2,19 @@ name: issues
 account: splor-mg
 
 data:
-  issues_amount: 88
-  issues_open: 41
-  issues_closed: 47
-  issues_closed_%: 53
-  issues_todo: 21
-  issues_in_progress: 11
+  issues_amount: 89
+  issues_open: 29
+  issues_closed: 60
+  issues_closed_%: 67
+  issues_todo: 16
+  issues_in_progress: 9
   issues_review: 0
   issues_waiting: 0
-  last_issue_id_created: 94
-  last_issue_id_closed: 89
-  last_issue_created: '2026-12-09T20:43:50Z'
-  last_issue_closed: '2026-11-17T20:08:06Z'
-  last_issue_updated: '2026-12-09T20:57:18Z'
+  last_issue_id_created: 95
+  last_issue_id_closed: 94
+  last_issue_created: '2026-12-10T16:13:20Z'
+  last_issue_closed: '2026-12-10T14:40:30Z'
+  last_issue_updated: '2026-12-10T16:13:23Z'
   last_user_auth: carloshob
 
 issues:
@@ -540,10 +540,10 @@ issues:
 
 - number: 72
   title: '[01/06/2026] Reunião 09 - Operacionalização do MLP - 2'
-  status: OPEN
+  status: CLOSED
   author: carloshob
   created: '2026-05-27T18:21:30Z'
-  closed: null
+  closed: '2026-12-10T13:53:49Z'
   url: https://github.com/splor-mg/classificador-receita/issues/72
 
 - number: 73
@@ -588,58 +588,58 @@ issues:
 
 - number: 78
   title: '[mid-01] Inventariar o Aid-Lab no EasyPanel'
-  status: OPEN
+  status: CLOSED
   author: carloshob
   created: '2026-09-30T17:13:21Z'
-  closed: null
+  closed: '2026-12-10T14:32:55Z'
   url: https://github.com/splor-mg/classificador-receita/issues/78
 
 - number: 79
   title: '[mid-02] Ler as configurações do Django pelo ambiente'
-  status: OPEN
+  status: CLOSED
   author: carloshob
   created: '2026-09-30T17:13:31Z'
-  closed: null
+  closed: '2026-12-10T14:33:41Z'
   url: https://github.com/splor-mg/classificador-receita/issues/79
 
 - number: 80
   title: '[mid-03] Adicionar a imagem de container do Django'
-  status: OPEN
+  status: CLOSED
   author: carloshob
   created: '2026-09-30T17:13:32Z'
-  closed: null
+  closed: '2026-12-10T14:34:21Z'
   url: https://github.com/splor-mg/classificador-receita/issues/80
 
 - number: 81
   title: '[mid-04] Provisionar o PostgreSQL no EasyPanel'
-  status: OPEN
+  status: CLOSED
   author: carloshob
   created: '2026-09-30T17:13:38Z'
-  closed: null
+  closed: '2026-12-10T14:35:05Z'
   url: https://github.com/splor-mg/classificador-receita/issues/81
 
 - number: 82
   title: '[mid-05] Publicar o serviço e o hostname no EasyPanel'
-  status: OPEN
+  status: CLOSED
   author: carloshob
   created: '2026-09-30T18:11:28Z'
-  closed: null
+  closed: '2026-12-10T14:35:44Z'
   url: https://github.com/splor-mg/classificador-receita/issues/82
 
 - number: 83
   title: '[mid-06] Carregar os dados e criar as contas de manutenção'
-  status: OPEN
+  status: CLOSED
   author: carloshob
   created: '2026-09-30T18:11:30Z'
-  closed: null
+  closed: '2026-12-10T14:36:34Z'
   url: https://github.com/splor-mg/classificador-receita/issues/83
 
 - number: 84
   title: '[mid-07] Entregar o link do Django a um mantenedor da AID'
-  status: OPEN
+  status: CLOSED
   author: carloshob
   created: '2026-09-30T18:12:04Z'
-  closed: null
+  closed: '2026-12-10T14:37:46Z'
   url: https://github.com/splor-mg/classificador-receita/issues/84
 
 - number: 85
@@ -684,40 +684,48 @@ issues:
 
 - number: 90
   title: (normalize) Acrescentar normalização em caixa de título a partir de CSV
-  status: OPEN
+  status: CLOSED
   author: carloshob
   created: '2026-11-24T15:29:48Z'
-  closed: null
+  closed: '2026-12-10T14:38:46Z'
   url: https://github.com/splor-mg/classificador-receita/issues/90
 
 - number: 91
   title: (transform) Formar o arquivo do item pela máscara da classificação
-  status: OPEN
+  status: CLOSED
   author: carloshob
   created: '2026-11-26T13:25:16Z'
-  closed: null
+  closed: '2026-12-10T14:39:51Z'
   url: https://github.com/splor-mg/classificador-receita/issues/91
 
 - number: 92
-  title: '[04/12/2026] Reunião 10 - Início Migração do Classificador'
-  status: OPEN
+  title: '[04/12/2026] Reunião 12 - Início Migração do Classificador'
+  status: CLOSED
   author: carloshob
   created: '2026-12-04T12:48:27Z'
-  closed: null
+  closed: '2026-12-10T13:59:34Z'
   url: https://github.com/splor-mg/classificador-receita/issues/92
 
 - number: 93
-  title: '[10/12/2026] Reunião 11 - Migração do Classificador - Parte 2'
-  status: OPEN
+  title: '[10/12/2026] Reunião 13 - Migração do Classificador - Parte 2'
+  status: CLOSED
   author: carloshob
   created: '2026-12-09T17:50:36Z'
-  closed: null
+  closed: '2026-12-10T14:30:54Z'
   url: https://github.com/splor-mg/classificador-receita/issues/93
 
 - number: 94
   title: (admin) Exportar itens selecionados para .xlsx no lugar da remoção em massa
-  status: OPEN
+  status: CLOSED
   author: carloshob
   created: '2026-12-09T20:43:50Z'
-  closed: null
+  closed: '2026-12-10T14:40:30Z'
   url: https://github.com/splor-mg/classificador-receita/issues/94
+
+- number: 95
+  title: (ui) - Substituir os cartões inferiores da página inicial por oito elementos de navegação
+  status: OPEN
+  author: carloshob
+  created: '2026-12-10T16:13:20Z'
+  closed: null
+  url: https://github.com/splor-mg/classificador-receita/issues/95

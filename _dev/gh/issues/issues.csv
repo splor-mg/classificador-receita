@@ -64,26 +64,27 @@ issue_number,status,author,created,closed,title
 68,CLOSED,carloshob,2026-05-05T20:49:58Z,2026-05-05T20:50:38Z,Implementação da lógica de validação de derivação do parent_item
 69,CLOSED,carloshob,2026-05-05T20:53:58Z,2026-05-05T20:54:59Z,Ajustar validação da estrutura do código definida para União tendo em vista acréscimo de dígitos no Estado MG
 71,CLOSED,carloshob,2026-05-22T18:42:40Z,2026-05-27T17:57:03Z,[25/05/2026] Reunião 08 - Operacionalização do MLP - 1
-72,OPEN,carloshob,2026-05-27T18:21:30Z,,[01/06/2026] Reunião 09 - Operacionalização do MLP - 2
+72,CLOSED,carloshob,2026-05-27T18:21:30Z,2026-12-10T13:53:49Z,[01/06/2026] Reunião 09 - Operacionalização do MLP - 2
 73,CLOSED,carloshob,2026-06-08T13:32:04Z,2026-06-08T19:16:20Z,[08/06/2026] Reunião 10 - Operacionalização do MLP - 3
 74,CLOSED,carloshob,2026-06-08T19:15:30Z,2026-07-01T02:20:28Z,[15/06/2026] Reunião 11 - Operacionalização do MLP - 4
 75,CLOSED,carloshob,2026-07-01T02:37:32Z,2026-07-01T03:41:06Z,Refatorar specs de domínio em para layout normativo com IDs
 76,CLOSED,carloshob,2026-07-01T03:03:59Z,2026-07-01T03:41:27Z,Compilar contexto SDD indexado a partir das specs padronizadas
 77,CLOSED,carloshob,2026-09-30T17:13:18Z,2026-10-02T16:06:23Z,[EPIC-01] Publicar o classificador no servidor da secretaria
-78,OPEN,carloshob,2026-09-30T17:13:21Z,,[mid-01] Inventariar o Aid-Lab no EasyPanel
-79,OPEN,carloshob,2026-09-30T17:13:31Z,,[mid-02] Ler as configurações do Django pelo ambiente
-80,OPEN,carloshob,2026-09-30T17:13:32Z,,[mid-03] Adicionar a imagem de container do Django
-81,OPEN,carloshob,2026-09-30T17:13:38Z,,[mid-04] Provisionar o PostgreSQL no EasyPanel
-82,OPEN,carloshob,2026-09-30T18:11:28Z,,[mid-05] Publicar o serviço e o hostname no EasyPanel
-83,OPEN,carloshob,2026-09-30T18:11:30Z,,[mid-06] Carregar os dados e criar as contas de manutenção
-84,OPEN,carloshob,2026-09-30T18:12:04Z,,[mid-07] Entregar o link do Django a um mantenedor da AID
+78,CLOSED,carloshob,2026-09-30T17:13:21Z,2026-12-10T14:32:55Z,[mid-01] Inventariar o Aid-Lab no EasyPanel
+79,CLOSED,carloshob,2026-09-30T17:13:31Z,2026-12-10T14:33:41Z,[mid-02] Ler as configurações do Django pelo ambiente
+80,CLOSED,carloshob,2026-09-30T17:13:32Z,2026-12-10T14:34:21Z,[mid-03] Adicionar a imagem de container do Django
+81,CLOSED,carloshob,2026-09-30T17:13:38Z,2026-12-10T14:35:05Z,[mid-04] Provisionar o PostgreSQL no EasyPanel
+82,CLOSED,carloshob,2026-09-30T18:11:28Z,2026-12-10T14:35:44Z,[mid-05] Publicar o serviço e o hostname no EasyPanel
+83,CLOSED,carloshob,2026-09-30T18:11:30Z,2026-12-10T14:36:34Z,[mid-06] Carregar os dados e criar as contas de manutenção
+84,CLOSED,carloshob,2026-09-30T18:12:04Z,2026-12-10T14:37:46Z,[mid-07] Entregar o link do Django a um mantenedor da AID
 85,CLOSED,carloshob,2026-11-16T15:31:05Z,2026-11-16T19:26:05Z,(nivel) - Registrar Agregação no nível hierárquico
 86,CLOSED,carloshob,2026-11-16T16:40:13Z,2026-11-16T19:26:18Z,(item) - Recusar no Salvar uma matriz incompatível com a Agregação do nível
 87,CLOSED,carloshob,2026-11-17T14:24:22Z,2026-11-17T15:19:49Z,(vigencia) - Implementar o assistente de vigência
 88,CLOSED,carloshob,2026-11-17T15:09:01Z,2026-11-17T15:19:35Z,(changelog) - Introduzir o CHANGELOG do classificador
 89,CLOSED,carloshob,2026-11-17T19:51:25Z,2026-11-17T20:08:06Z,(vigencia) - Refinar a apresentação da faixa de filtros de vigência
-90,OPEN,carloshob,2026-11-24T15:29:48Z,,(normalize) Acrescentar normalização em caixa de título a partir de CSV
-91,OPEN,carloshob,2026-11-26T13:25:16Z,,(transform) Formar o arquivo do item pela máscara da classificação
-92,OPEN,carloshob,2026-12-04T12:48:27Z,,[04/12/2026] Reunião 10 - Início Migração do Classificador
-93,OPEN,carloshob,2026-12-09T17:50:36Z,,[10/12/2026] Reunião 11 - Migração do Classificador - Parte 2
-94,OPEN,carloshob,2026-12-09T20:43:50Z,,(admin) Exportar itens selecionados para .xlsx no lugar da remoção em massa
+90,CLOSED,carloshob,2026-11-24T15:29:48Z,2026-12-10T14:38:46Z,(normalize) Acrescentar normalização em caixa de título a partir de CSV
+91,CLOSED,carloshob,2026-11-26T13:25:16Z,2026-12-10T14:39:51Z,(transform) Formar o arquivo do item pela máscara da classificação
+92,CLOSED,carloshob,2026-12-04T12:48:27Z,2026-12-10T13:59:34Z,[04/12/2026] Reunião 12 - Início Migração do Classificador
+93,CLOSED,carloshob,2026-12-09T17:50:36Z,2026-12-10T14:30:54Z,[10/12/2026] Reunião 13 - Migração do Classificador - Parte 2
+94,CLOSED,carloshob,2026-12-09T20:43:50Z,2026-12-10T14:40:30Z,(admin) Exportar itens selecionados para .xlsx no lugar da remoção em massa
+95,OPEN,carloshob,2026-12-10T16:13:20Z,,(ui) - Substituir os cartões inferiores da página inicial por oito elementos de navegação
