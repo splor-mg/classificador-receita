@@ -3,7 +3,7 @@ title: '[10/12/2026] Reunião 11 - Migração do Classificador - Parte 2'
 state: O
 author: carloshob
 created: '2026-12-09T17:50:36Z'
-updated: '2026-12-09T17:51:55Z'
+updated: '2026-12-09T20:57:18Z'
 closed: null
 assignees:
 - carloshob
@@ -33,9 +33,7 @@ development:
 # description
 
 body: |-
-  ### Descrição
-  
-  [Gravação do encontro]().
+  _[ [Gravação do encontro]() | [Reunião anterior](https://github.com/splor-mg/classificador-receita/issues/92) | [Próxima reunião](https://github.com/splor-mg/classificador-receita/issues/) ]_
   
   ## Pauta
   - Conclusão da migração e testes iniciais
@@ -54,6 +52,8 @@ body: |-
   ## Ideias / Ações
   - [ ] Pendência 1
   - [ ] Pendência 2
+  
+  ---
   
   ## Etapas
   
@@ -109,11 +109,11 @@ body: |-
     **CSRF_TRUSTED_ORIGINS=...**
     - O que é: Lista de URLs confiáveis para o Django aceitar requisições CSRF externas. No EasyPanel, é o proxy reverso do próprio EasyPanel (com HTTPS).
     - Como configurar: Adicione o domínio do EasyPanel (ex.: `https://classificador.seudominio.gov.br`) e `https://localhost`. Se não tiver um domínio, coloque apenas `https://localhost`.
-
+  
     **PORT=8000**
     - O que é: A porta interna em que o servidor web (Gunicorn) vai escutar dentro do container.
     - Como configurar: Mantenha 8000, porque é a porta que já está declarada no Dockerfile (EXPOSE 8000) e no docker/entrypoint.sh. Na aba Domains do EasyPanel, aponte o domínio para essa mesma porta 8000.
-
+  
   Para conectar ao PostgreSQL, use **uma** das duas formas (com os dados do passo 1):
   
   - **Opção A (mais simples — URL única):**
