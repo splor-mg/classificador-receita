@@ -1,3 +1,4 @@
+- Status: used
 # Atualização da página inicial — Classificador de Natureza de Receita
 
 ## Objetivo
