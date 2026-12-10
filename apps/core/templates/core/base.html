@@ -8,25 +8,45 @@
 </head>
 <body>
     <header class="site-header">
-        <div class="site-brand">
-            <a href="{% url 'index' %}">Classificador de Natureza de Receita</a>
-            <span>Estado de Minas Gerais</span>
-        </div>
-        <nav class="site-nav" aria-label="Navegação principal">
-            <a href="{% url 'index' %}">Início</a>
-            {% if user.is_authenticated %}
-                {% if user.is_staff %}
-                    <a href="{% url 'gestao' %}">Área de gestão</a>
+        <div class="site-header-inner">
+            <div class="site-brand">
+                <a class="site-brand-link" href="{% url 'index' %}">
+                    <span class="site-brand-mark" aria-hidden="true">
+                        <svg viewBox="0 0 36 32" width="32" height="28" fill="none">
+                            <polygon points="18,2 34,30 2,30" fill="#ffffff" />
+                            <polygon points="18,10 29,30 7,30" fill="#d62828" />
+                            <polygon points="18,18 25,30 11,30" fill="#ffffff" />
+                        </svg>
+                    </span>
+                    <span class="site-brand-text">
+                        <strong>Classificador de Natureza de Receita</strong>
+                        <span>Estado de Minas Gerais</span>
+                    </span>
+                </a>
+            </div>
+            <nav class="site-nav" aria-label="Navegação principal">
+                <a class="site-nav-link" href="{% url 'index' %}">Início</a>
+                {% if user.is_authenticated %}
+                    {% if user.is_staff %}
+                        <a class="site-nav-link" href="{% url 'gestao' %}">Área de gestão</a>
+                    {% endif %}
+                    <span class="site-user">{{ user.get_username }}</span>
+                    <form action="{% url 'admin:logout' %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="site-nav-btn">Sair</button>
+                    </form>
+                {% else %}
+                    <a class="site-nav-cta" href="{% url 'gestao' %}">
+                        <span>Entrar</span>
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                            <polyline points="10 17 15 12 10 7" />
+                            <line x1="15" y1="12" x2="3" y2="12" />
+                        </svg>
+                    </a>
                 {% endif %}
-                <span class="site-user">{{ user.get_username }}</span>
-                <form action="{% url 'admin:logout' %}" method="post">
-                    {% csrf_token %}
-                    <button type="submit">Sair</button>
-                </form>
-            {% else %}
-                <a href="{% url 'gestao' %}">Entrar</a>
-            {% endif %}
-        </nav>
+            </nav>
+        </div>
     </header>
 
     <main class="site-main">
@@ -34,7 +54,8 @@
     </main>
 
     <footer class="site-footer">
-        <p>Secretaria de Estado de Planejamento e Gestão de Minas Gerais</p>
+        <p class="site-footer-org">Secretaria de Estado de Planejamento e Gestão de Minas Gerais</p>
+        <p class="site-footer-gov">Governo do Estado de Minas Gerais</p>
     </footer>
 </body>
 </html>

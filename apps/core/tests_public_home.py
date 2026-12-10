@@ -12,6 +12,17 @@ class PublicHomeTests(TestCase):
         self.assertContains(response, "Classificador de Natureza de Receita")
         self.assertContains(response, f'href="{reverse("gestao")}"')
         self.assertContains(response, "Entrar")
+        for label in (
+            "Séries",
+            "Classificações",
+            "Níveis Hierárquicos",
+            "Itens de Classificação",
+            "Variantes",
+            "Versões",
+            "Bases Legais e Técnicas",
+            "Lista de Abreviações",
+        ):
+            self.assertContains(response, label)
         self.assertNotContains(
             response, reverse("admin:core_itemclassificacao_changelist")
         )
@@ -54,4 +65,15 @@ class GestaoRouteTests(TestCase):
         self.assertEqual(
             response.redirect_chain[-1][0],
             f'{reverse("admin:login")}?next={reverse("admin:index")}',
+        )
+
+    def test_admin_branding_links_to_home(self) -> None:
+        user = get_user_model().objects.create_user(
+            username="mantenedor", password="senha-teste", is_staff=True
+        )
+        self.client.force_login(user)
+        response = self.client.get(reverse("admin:index"))
+        self.assertContains(
+            response,
+            f'<div id="site-name"><a href="{reverse("index")}">Classificador de Natureza de Receita — MG</a></div>',
         )
