@@ -1,0 +1,103 @@
+---
+title: (ui) - Substituir os cartões inferiores da página inicial por oito elementos de navegação
+state: O
+author: carloshob
+created: '2026-12-10T16:13:20Z'
+updated: '2026-12-10T16:13:23Z'
+closed: null
+assignees: []
+labels:
+- new-feature
+type: null
+projects:
+- name: Gestão à Vista AID
+  number: 13
+  id: PVT_kwDOByfrJc4AmH_f
+  Status: Backlog
+  Projeto: null
+  Planejado: null
+  Data início: null
+  Data de vencimento: null
+  tags: null
+milestone: Migração de Dados
+relationships:
+  parent: null
+  blocked_by: []
+  blocking: []
+  relates_to: []
+development:
+  pull_requests: []
+  branches: []
+---
+# description
+
+body: |-
+  Atualiza exclusivamente a seção inferior da página inicial do Classificador de Natureza de Receita para exibir oito cartões de navegação alinhados às entidades do domínio, preservando integralmente o restante da interface aprovada.
+  
+  ## Context
+  
+  A proposta de redesign da página inicial do Classificador de Natureza de Receita já está aprovada, mas a seção inferior precisa refletir os oito agrupamentos de navegação do sistema definidos em `_dev/.concep/2026-12-10_initial-page.md`. A mudança deve ficar restrita a essa seção, sem alterar cabeçalho, área principal, botão de acesso, rodapé, regras de negócio ou modelos de dados.
+  
+  ---
+  
+  ## Objective
+  
+  Substituir os cartões inferiores atuais da página inicial por oito cartões de navegação clicáveis, com identidade visual consistente com a proposta aprovada e layout responsivo (grade de oito colunas em telas grandes).
+  
+  ---
+  
+  ## Scope
+  
+  **In scope:**
+  
+  - Substituir os cartões da seção inferior pelos oito títulos exatos: `Séries`, `Classificações`, `Níveis Hierárquicos`, `Itens de Classificação`, `Variantes`, `Versões`, `Bases Legais e Técnicas` e `Lista de Abreviações`.
+  - Manter o padrão visual dos cartões originais (fundo branco, cantos arredondados, sombras suaves, ícones lineares em azul-petróleo relacionados a cada item, títulos em azul-marinho, alinhamento centralizado, alturas uniformes e espaçamento regular).
+  - Organizar os oito cartões em grade de oito colunas em telas grandes, adaptando a quantidade de colunas em telas menores sem rolagem horizontal desnecessária e permitindo quebra em duas linhas nos títulos mais extensos.
+  - Implementar aparência clicável com estados discretos de hover, foco e interação, apontando para rotas já existentes quando houver ou mantendo os elementos preparados para integração posterior.
+  
+  **Out of scope:**
+  
+  - Novo redesign ou alterações em cabeçalho, área principal de apresentação, botão "Acessar o sistema", paleta de cores, tipografia, identidade GovTech ou rodapé.
+  - Criação de novas rotas, funcionalidades inexistentes, alterações em regras de negócio, modelos ou banco de dados.
+  - Introdução de novas dependências desnecessárias.
+  
+  ---
+  
+  ## Acceptance criteria
+  
+  - [ ] A seção inferior da página inicial exibe exatamente os oito cartões de navegação com os títulos especificados e ícones lineares correspondentes.
+  - [ ] Em telas grandes, os oito cartões são exibidos em uma única linha (grade de oito colunas) com alturas uniformes; em telas menores, o layout se adapta sem rolagem horizontal desnecessária.
+  - [ ] Títulos extensos (`Níveis Hierárquicos`, `Itens de Classificação` e `Bases Legais e Técnicas`) quebram em até duas linhas mantendo equilíbrio visual e legibilidade.
+  - [ ] Os cartões apresentam estados visuais discretos de hover e foco, usando rotas existentes quando disponíveis ou permanecendo prontos para integração posterior sem rotas inventadas.
+  - [ ] Cabeçalho, área principal, botão principal, rodapé, modelos e regras de negócio permanecem inalterados.
+  
+  ---
+  
+  ## Implementation notes
+  
+  - **Area / scope label:** `ui` — alinha com o prefixo `(ui)` do título.
+  - **Concepção de referência:** `_dev/.concep/2026-12-10_initial-page.md`.
+  - **Hints:** restringir a alteração à apresentação e organização dos oito cartões inferiores da página inicial.
+  
+  ---
+  
+  ## Related work
+  
+  | Kind       | Reference                                       |
+  | ---------- | ----------------------------------------------- |
+  | Epic       | —                                               |
+  | Parent     | —                                               |
+  | Blocks     | —                                               |
+  | Blocked by | —                                               |
+  | Spec       | `_dev/.concep/2026-12-10_initial-page.md`       |
+---
+# regs
+
+- date: 2026-12-10T16:13:21Z
+  reg: label:added:new-feature
+  author: carloshob
+
+- date: 2026-12-10T16:13:23Z
+  reg: milestone:added:Migração de Dados
+  author: carloshob
+---
