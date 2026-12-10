@@ -1,9 +1,9 @@
 ---
-title: (ui) - Substituir os cartões inferiores da página inicial por oito elementos de navegação
+title: (ui) Substituir os cartões inferiores da página inicial por oito elementos de navegação
 state: O
 author: carloshob
 created: '2026-12-10T16:13:20Z'
-updated: '2026-12-10T16:13:23Z'
+updated: '2026-12-10T17:44:15Z'
 closed: null
 assignees: []
 labels:
@@ -99,5 +99,17 @@ body: |-
 
 - date: 2026-12-10T16:13:23Z
   reg: milestone:added:Migração de Dados
+  author: carloshob
+
+- date: 2026-12-10T16:13:27Z
+  reg: project:added:project
+  author: carloshob
+
+- date: 2026-12-10T16:13:29Z
+  reg: project:status_changed:unknown-project:unknown
+  author: github-project-automation[bot]
+
+- date: 2026-12-10T17:44:15Z
+  reg: title:changed:"(ui) - Substituir os cartões inferiores da página inicial por oito elementos de navegação":"(ui) Substituir os cartões inferiores da página inicial por oito elementos de navegação"
   author: carloshob
 ---

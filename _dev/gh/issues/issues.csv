@@ -87,4 +87,4 @@ issue_number,status,author,created,closed,title
 92,CLOSED,carloshob,2026-12-04T12:48:27Z,2026-12-10T13:59:34Z,[04/12/2026] Reunião 12 - Início Migração do Classificador
 93,CLOSED,carloshob,2026-12-09T17:50:36Z,2026-12-10T14:30:54Z,[10/12/2026] Reunião 13 - Migração do Classificador - Parte 2
 94,CLOSED,carloshob,2026-12-09T20:43:50Z,2026-12-10T14:40:30Z,(admin) Exportar itens selecionados para .xlsx no lugar da remoção em massa
-95,OPEN,carloshob,2026-12-10T16:13:20Z,,(ui) - Substituir os cartões inferiores da página inicial por oito elementos de navegação
+95,OPEN,carloshob,2026-12-10T16:13:20Z,,(ui) Substituir os cartões inferiores da página inicial por oito elementos de navegação

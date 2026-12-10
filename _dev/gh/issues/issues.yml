@@ -14,7 +14,7 @@ data:
   last_issue_id_closed: 94
   last_issue_created: '2026-12-10T16:13:20Z'
   last_issue_closed: '2026-12-10T14:40:30Z'
-  last_issue_updated: '2026-12-10T16:13:23Z'
+  last_issue_updated: '2026-12-10T17:44:15Z'
   last_user_auth: carloshob
 
 issues:
@@ -723,7 +723,7 @@ issues:
   url: https://github.com/splor-mg/classificador-receita/issues/94
 
 - number: 95
-  title: (ui) - Substituir os cartões inferiores da página inicial por oito elementos de navegação
+  title: (ui) Substituir os cartões inferiores da página inicial por oito elementos de navegação
   status: OPEN
   author: carloshob
   created: '2026-12-10T16:13:20Z'
