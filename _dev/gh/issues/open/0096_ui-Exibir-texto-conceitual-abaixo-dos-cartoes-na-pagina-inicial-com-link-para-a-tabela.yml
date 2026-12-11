@@ -1,0 +1,155 @@
+---
+title: (ui) Exibir texto conceitual abaixo dos cartões na página inicial com link para a tabela
+state: O
+author: carloshob
+created: '2026-12-11T13:10:37Z'
+updated: '2026-12-11T13:10:40Z'
+closed: null
+assignees: []
+labels:
+- new-feature
+type: null
+projects:
+- name: Gestão à Vista AID
+  number: 13
+  id: PVT_kwDOByfrJc4AmH_f
+  Status: Backlog
+  Projeto: null
+  Planejado: null
+  Data início: null
+  Data de vencimento: null
+  tags: null
+milestone: Migração de Dados
+relationships:
+  parent: null
+  blocked_by: []
+  blocking: []
+  relates_to: []
+development:
+  pull_requests: []
+  branches: []
+---
+# description
+
+body: |-
+  Altera o comportamento de clique dos oito cartões da página inicial para exibir, logo abaixo deles e de forma centralizada, o texto conceitual correspondente em `CONCEITOS` com um link "Ir para tabela" direcionando para a respectiva changelist.
+  
+  ## Context
+  
+  Atualmente, na página inicial (implementada em #95), clicar em qualquer um dos oito cartões inferiores (`Séries`, `Classificações`, `Níveis Hierárquicos`, `Itens de Classificação`, `Variantes`, `Versões`, `Bases Legais e Técnicas` e `Lista de Abreviações`) redireciona diretamente para a respectiva changelist do Django Admin (ou para a rota `gestao` quando o usuário não é staff).
+  
+  Para orientar quem acessa o sistema sobre o papel de cada entidade antes de entrar na tabela operacional, o clique em cada cartão deve apresentar o texto explicativo correspondente (conforme `CONCEITOS`) na própria página inicial, mantendo a apresentação inicial limpa quando nenhum cartão foi clicado.
+  
+  ---
+  
+  ## Objective
+  
+  Fazer com que o clique em cada um dos oito cartões inferiores da página inicial exiba, logo abaixo dos cartões e centralizado, apenas o texto conceitual da entidade selecionada — com um link **"Ir para tabela"** que encaminha para a respectiva changelist.
+  
+  ---
+  
+  ## Scope
+  
+  **In scope:**
+  
+  - Preservar o estado inicial da página inicial sem texto expandido (apenas os oito cartões e a identificação da secretaria no rodapé).
+  - Ao clicar em um dos oito cartões, exibir logo abaixo da grade de cartões, centralizado, o texto conceitual correspondente definido em `CONCEITOS` (título, *Pergunta que responde*, *O que faz* e, quando aplicável, *Por que existe*).
+  - Exibir apenas um texto por vez: ao clicar em outro cartão, substituir o texto exibido pelo da entidade recém-selecionada (indicando visualmente o cartão ativo).
+  - Incluir, dentro do bloco de texto exibido, o link/botão **"Ir para tabela"** apontando para a respectiva changelist do Django Admin (mantendo o fallback para `gestao` para usuários não staff).
+  - Garantir que o conteúdo textual seja acessível mesmo antes do login, exigindo autenticação apenas ao seguir o link **"Ir para tabela"**.
+  
+  **Out of scope:**
+  
+  - Alterações em cabeçalho, seção principal (hero), botão "Acessar o sistema", rodapé, paleta de cores ou identidade visual aprovada.
+  - Criação de páginas dedicadas separadas por conceito ou alterações em modelos, regras de negócio ou banco de dados.
+  - Modificações no conteúdo das changelists do Django Admin.
+  
+  ---
+  
+  ## Acceptance criteria
+  
+  - [ ] Ao abrir a página inicial, nenhum texto conceitual é exibido — a apresentação inicial permanece igual à atual (oito cartões e rodapé).
+  - [ ] Ao clicar em qualquer um dos oito cartões, o respectivo texto de `CONCEITOS` aparece logo abaixo dos cartões, centralizado.
+  - [ ] Apenas um texto conceitual é exibido por vez; clicar em outro cartão substitui o conteúdo exibido e atualiza o estado ativo do cartão.
+  - [ ] Cada texto exibido contém o link **"Ir para tabela"**, que redireciona para a changelist correspondente (ou para `gestao` se o usuário não for staff).
+  - [ ] Cabeçalho, área principal, rodapé e demais rotas/modelos permanecem inalterados.
+  
+  ---
+  
+  ## Implementation notes
+  
+  - **Area / scope label:** `ui` — alinha com o prefixo `(ui)` do título.
+  - **Dependencies:** `Refs #95`.
+  - **Hints:** `apps/core/templates/core/index.html`, estilos da home e interação leve em JS (ou estado de seleção) para alternar o painel de conceito abaixo de `.home-nav-grid`.
+  
+  ---
+  
+  ## Related work
+  
+  | Kind       | Reference |
+  | ---------- | --------- |
+  | Epic       | —         |
+  | Parent     | —         |
+  | Blocks     | —         |
+  | Blocked by | —         |
+  | Spec       | #95       |
+  
+  
+  ---
+  
+  # CONCEITOS
+  
+  1. Série de Classificações (`serie_classificacao`)
+  - **Pergunta que responde:** *Qual é o classificador objeto dessa taxonomia?*
+  - **O que faz:** Guarda a **identidade** do classificador ao longo do tempo, especialmente **nome, propósito e órgão responsável** pela sua promulgação e manutenção. Não guarda estrutura nem datas de lançamento. Sua intenção é manter um ponto único de verdade sobre "qual classificador é este", separado das edições anuais. Se o órgão responsável ou a descrição geral mudar, atualiza-se na série sem precisar alterar cada edição.
+  
+  2. Classificação (`classificacao`)
+  
+  - **Pergunta que responde:** *Qual é a estrutura da codificação em vigor?*
+  - **O que faz:** Representa o registro do formato, estrutura e organização da taxonomia implementada, identificando o tipo de classificação (hierárquica, plana), o número de níveis e correpondente vigência no mundo real. Permite isolar cada estrutura vigente ao longo do tempo, de forma que a estrutura pode mudar de uma edição para outra sem sobrescrever o histórico.
+    
+  3. Nível Hierárquico (`nivel_hierarquico`)
+  - **Pergunta que responde:** *Quais são os níveis da classificação?*
+  - **O que faz:** Define cada **nível** de uma classificação: ordem/número, nome, formato/estrutura do código (numérico, alfabético, alfanumérico) e a regra de agregação admitida naquele nível.
+  A intenção é explicitar e validar a arquitetura do código (quantos dígitos e qual papel tem cada posição na hierarquia), evitando que regras estruturais fiquem implícitas ou espalhadas nos itens.
+  
+  4. Item de Classificação (`item_classificacao`)
+  - **Pergunta que responde:** *Quais são os códigos (itens) disponíveis para classificar os eventos atrelados ao objeto da série (ex.: receita) em questão?*
+  - **O que faz:** Armazena os **códigos do ementário** propriamente ditos: código completo e numérico, nível a que pertence, item mãe na hierarquia (`parent_item_id`), nome oficial, descrição, vigência e indicadores gerenciais (como item gerado ou válido atualmente). Trata-se, portanto, do catálogo operacional onde os códigos de receita são mantidos, consultados e validados dentro da hierarquia definida pelos níveis.
+    
+  5. Versão da Classificação (`versao_classificacao`)
+  - **Pergunta que responde:** *Como se chama e quando foi lançada esta edição?*
+  - **O que faz:** Guarda os **metadados de lançamento** de um conjunto de itens de classificação: número e nome da versão, data de publicação e descrição das mudanças (especialmente alterações de fronteira entre categorias). Intui separar a estrutura técnica da classificação do seu rótulo e histórico de publicação. Permite corrigir ou complementar informações de lançamento sem criar uma nova classificação.
+  
+  6. Variante da Classificação (`variante_classificacao`)
+  - **Pergunta que responde:** *Quais extensões, agregações ou reagrupamentos existem sobre uma classificação/versão?*
+  - **O que faz:** Registra **derivações** feitas sobre uma classificação ou versão — como extensões, agregações ou reagrupamentos — junto com seu propósito (ex.: LOA, relatório específico, norma estadual) e vigência.
+  - **Por que existe:** Para acomodar necessidades específicas de relatórios e normas (como adaptações de MG sobre o padrão nacional) sem descaracterizar a classificação de origem, mantendo o vínculo conceitual entre elas.
+  
+  7. Base Legal e Técnica (`base_legal_tecnica`)
+  - **Pergunta que responde:** *Qual norma ou ato fundamenta o classificador e suas alterações?*
+  - **O que faz:** Cataloga o **arcabouço legal e técnico** (leis, constituições, portarias, manuais como o MCASP), registrando esfera federativa, tipo legal, número e órgão responsável pela promulgação.
+  O objetivo é garantir rastreabilidade normativa, permitindo saber exatamente qual instrumento jurídico ou técnico embasa a criação, vigência ou alteração de elementos da classificação.
+  
+  8. Lista de Abreviações (`lista_abreviacoes`)
+  - **Pergunta que responde:** *Qual é a abreviação padronizada para um termo da nomenclatura?*
+  - **O que faz:** Mantém um **catálogo de abreviações léxicas** (forma completa do termo → abreviação sugerida), com controle de registro no tempo. Com isso, há uma padronização da escrita e da abreviação dos nomes das codificações, especialmente quando há limite de caracteres em sistemas ou relatórios, evitando abreviações inconsistentes para o mesmo termo.
+---
+# regs
+
+- date: 2026-12-11T13:10:38Z
+  reg: label:added:new-feature
+  author: carloshob
+
+- date: 2026-12-11T13:10:40Z
+  reg: milestone:added:Migração de Dados
+  author: carloshob
+
+- date: 2026-12-11T13:10:43Z
+  reg: project:status_changed:unknown-project:unknown
+  author: github-project-automation[bot]
+
+- date: 2026-12-11T13:10:43Z
+  reg: project:added:project
+  author: carloshob
+---
