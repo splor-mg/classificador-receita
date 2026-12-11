@@ -13,7 +13,7 @@
         </span>
         <h1 class="home-title">Classificador de Natureza de Receita</h1>
         <p class="home-subtitle">
-            Plataforma de gestão, consulta e organização das classificações de receitas orçamentárias do Estado de Minas Gerais.
+            Plataforma de gestão, consulta e organização das classificações de naturezas de receita orçamentárias do Estado de Minas Gerais.
         </p>
         <a class="home-cta" href="{% url 'gestao' %}">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -31,7 +31,7 @@
 
 <section class="home-nav-section" aria-label="Navegação do classificador">
     <div class="home-nav-grid">
-        <a class="home-nav-card" href="{% if user.is_staff %}{% url 'admin:core_serieclassificacao_changelist' %}{% else %}{% url 'gestao' %}{% endif %}">
+        <button type="button" class="home-nav-card" data-concept-target="serie" aria-expanded="false" aria-controls="concept-serie">
             <span class="home-nav-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                     <polygon points="12 2 2 7 12 12 22 7 12 2" />
@@ -40,9 +40,9 @@
                 </svg>
             </span>
             <span class="home-nav-label">Séries</span>
-        </a>
+        </button>
 
-        <a class="home-nav-card" href="{% if user.is_staff %}{% url 'admin:core_classificacao_changelist' %}{% else %}{% url 'gestao' %}{% endif %}">
+        <button type="button" class="home-nav-card" data-concept-target="classificacao" aria-expanded="false" aria-controls="concept-classificacao">
             <span class="home-nav-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="5" y="3" width="14" height="18" rx="2" />
@@ -52,9 +52,9 @@
                 </svg>
             </span>
             <span class="home-nav-label">Classificações</span>
-        </a>
+        </button>
 
-        <a class="home-nav-card" href="{% if user.is_staff %}{% url 'admin:core_nivelhierarquico_changelist' %}{% else %}{% url 'gestao' %}{% endif %}">
+        <button type="button" class="home-nav-card" data-concept-target="nivel" aria-expanded="false" aria-controls="concept-nivel">
             <span class="home-nav-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="9" y="3" width="6" height="5" rx="1" />
@@ -65,9 +65,9 @@
                 </svg>
             </span>
             <span class="home-nav-label">Níveis Hierárquicos</span>
-        </a>
+        </button>
 
-        <a class="home-nav-card" href="{% if user.is_staff %}{% url 'admin:core_itemclassificacao_changelist' %}{% else %}{% url 'gestao' %}{% endif %}">
+        <button type="button" class="home-nav-card" data-concept-target="item" aria-expanded="false" aria-controls="concept-item">
             <span class="home-nav-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
@@ -75,9 +75,9 @@
                 </svg>
             </span>
             <span class="home-nav-label">Itens de Classificação</span>
-        </a>
+        </button>
 
-        <a class="home-nav-card" href="{% if user.is_staff %}{% url 'admin:core_varianteclassificacao_changelist' %}{% else %}{% url 'gestao' %}{% endif %}">
+        <button type="button" class="home-nav-card" data-concept-target="variante" aria-expanded="false" aria-controls="concept-variante">
             <span class="home-nav-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="16 3 21 3 21 8" />
@@ -88,9 +88,9 @@
                 </svg>
             </span>
             <span class="home-nav-label">Variantes</span>
-        </a>
+        </button>
 
-        <a class="home-nav-card" href="{% if user.is_staff %}{% url 'admin:core_versaoclassificacao_changelist' %}{% else %}{% url 'gestao' %}{% endif %}">
+        <button type="button" class="home-nav-card" data-concept-target="versao" aria-expanded="false" aria-controls="concept-versao">
             <span class="home-nav-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
@@ -99,9 +99,9 @@
                 </svg>
             </span>
             <span class="home-nav-label">Versões</span>
-        </a>
+        </button>
 
-        <a class="home-nav-card" href="{% if user.is_staff %}{% url 'admin:core_baselegaltecnica_changelist' %}{% else %}{% url 'gestao' %}{% endif %}">
+        <button type="button" class="home-nav-card" data-concept-target="base-legal" aria-expanded="false" aria-controls="concept-base-legal">
             <span class="home-nav-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="12" y1="3" x2="12" y2="20" />
@@ -112,9 +112,9 @@
                 </svg>
             </span>
             <span class="home-nav-label">Bases Legais e Técnicas</span>
-        </a>
+        </button>
 
-        <a class="home-nav-card" href="{% if user.is_staff %}{% url 'admin:core_aliaslexico_changelist' %}{% else %}{% url 'gestao' %}{% endif %}">
+        <button type="button" class="home-nav-card" data-concept-target="abreviacoes" aria-expanded="false" aria-controls="concept-abreviacoes">
             <span class="home-nav-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z" />
@@ -122,7 +122,102 @@
                 </svg>
             </span>
             <span class="home-nav-label">Lista de Abreviações</span>
-        </a>
+        </button>
+    </div>
+
+    <div class="home-concept-container" id="home-concept-container" aria-live="polite">
+        <article class="home-concept-panel" id="concept-serie" hidden>
+            <h2 class="home-concept-title">Série de Classificações (<code>serie_classificacao</code>)</h2>
+            <p class="home-concept-question"><strong>Pergunta que responde:</strong> <em>Qual é o classificador objeto dessa taxonomia?</em></p>
+            <p class="home-concept-body"><strong>O que faz:</strong> Guarda a <strong>identidade</strong> do classificador ao longo do tempo, especialmente <strong>nome, propósito e órgão responsável</strong> pela sua promulgação e manutenção. Não guarda estrutura nem datas de lançamento. Sua intenção é manter um ponto único de verdade sobre "qual classificador é este", separado das edições anuais. Se o órgão responsável ou a descrição geral mudar, atualiza-se na série sem precisar alterar cada edição.</p>
+            <div class="home-concept-actions">
+                <a class="home-concept-link" href="{% if user.is_staff %}{% url 'admin:core_serieclassificacao_changelist' %}{% else %}{% url 'gestao' %}{% endif %}">Ir para tabela</a>
+            </div>
+        </article>
+
+        <article class="home-concept-panel" id="concept-classificacao" hidden>
+            <h2 class="home-concept-title">Classificação (<code>classificacao</code>)</h2>
+            <p class="home-concept-question"><strong>Pergunta que responde:</strong> <em>Qual é a estrutura da codificação em vigor?</em></p>
+            <p class="home-concept-body"><strong>O que faz:</strong> Representa o registro do formato, estrutura e organização da taxonomia implementada, identificando o <strong>tipo de classificação</strong> (hierárquica ou linear), o <strong>número de níveis</strong> e a correspondente vigência no mundo real. Permite isolar cada estrutura vigente ao longo do tempo, de forma que a estrutura pode mudar de uma edição para outra sem sobrescrever o histórico.</p>
+            <div class="home-concept-actions">
+                <a class="home-concept-link" href="{% if user.is_staff %}{% url 'admin:core_classificacao_changelist' %}{% else %}{% url 'gestao' %}{% endif %}">Ir para tabela</a>
+            </div>
+        </article>
+
+        <article class="home-concept-panel" id="concept-nivel" hidden>
+            <h2 class="home-concept-title">Nível Hierárquico (<code>nivel_hierarquico</code>)</h2>
+            <p class="home-concept-question"><strong>Pergunta que responde:</strong> <em>Quais são os níveis da classificação?</em></p>
+            <p class="home-concept-body"><strong>O que faz:</strong> Define cada <strong>nível</strong> de uma classificação: ordem, nome, formato, estrutura do código (numérico, alfabético, alfanumérico) e a regra de agregação admitida naquele nível. A intenção é explicitar e validar a arquitetura do código, quantos dígitos e qual papel tem cada posição na hierarquia, evitando que regras estruturais fiquem implícitas ou espalhadas nos itens.</p>
+            <div class="home-concept-actions">
+                <a class="home-concept-link" href="{% if user.is_staff %}{% url 'admin:core_nivelhierarquico_changelist' %}{% else %}{% url 'gestao' %}{% endif %}">Ir para tabela</a>
+            </div>
+        </article>
+
+        <article class="home-concept-panel" id="concept-item" hidden>
+            <h2 class="home-concept-title">Item de Classificação (<code>item_classificacao</code>)</h2>
+            <p class="home-concept-question"><strong>Pergunta que responde:</strong> <em>Quais são os códigos (itens) disponíveis para classificar os eventos associados ao objeto da série (ex.: receita)?</em></p>
+            <p class="home-concept-body"><strong>O que faz:</strong> Armazena os <strong>códigos do ementário</strong> propriamente ditos: código completo e numérico, nível a que pertence, item mãe na hierarquia (<code>parent_item_id</code>), nome oficial, descrição, vigência e indicadores gerenciais (como item gerado ou válido atualmente). Trata-se, portanto, do catálogo operacional onde a codificação propriamente dita é mantida, consultada e validada em conformidade com a hierarquia definida pelos níveis.</p>
+            <div class="home-concept-actions">
+                <a class="home-concept-link" href="{% if user.is_staff %}{% url 'admin:core_itemclassificacao_changelist' %}{% else %}{% url 'gestao' %}{% endif %}">Ir para tabela</a>
+            </div>
+        </article>
+
+        <article class="home-concept-panel" id="concept-variante" hidden>
+            <h2 class="home-concept-title">Variante da Classificação (<code>variante_classificacao</code>)</h2>
+            <p class="home-concept-question"><strong>Pergunta que responde:</strong> <em>Quais extensões, agregações ou reagrupamentos existem sobre uma classificação/versão?</em></p>
+            <p class="home-concept-body"><strong>O que faz:</strong> Registra <strong>derivações</strong> feitas sobre uma classificação ou versão — como extensões, agregações ou reagrupamentos — junto com seu propósito (ex.: LOA, relatório específico, norma estadual) e vigência. A intenção é acomodar necessidades específicas de relatórios e normas, como adaptações de MG sobre o padrão nacional, sem descaracterizar a classificação de origem, mantendo o vínculo conceitual entre elas.</p>
+            <div class="home-concept-actions">
+                <a class="home-concept-link" href="{% if user.is_staff %}{% url 'admin:core_varianteclassificacao_changelist' %}{% else %}{% url 'gestao' %}{% endif %}">Ir para tabela</a>
+            </div>
+        </article>
+
+        <article class="home-concept-panel" id="concept-versao" hidden>
+            <h2 class="home-concept-title">Versão da Classificação (<code>versao_classificacao</code>)</h2>
+            <p class="home-concept-question"><strong>Pergunta que responde:</strong> <em>Como se chama e quando foi lançada esta edição?</em></p>
+            <p class="home-concept-body"><strong>O que faz:</strong> Guarda os <strong>metadados de lançamento</strong> de um conjunto de itens de classificação: número e nome da versão, data de publicação e descrição das mudanças (especialmente alterações de fronteira entre categorias). Intui separar a estrutura técnica da classificação do seu rótulo e histórico de publicação. Permite corrigir ou complementar informações de lançamento sem criar uma nova classificação.</p>
+            <div class="home-concept-actions">
+                <a class="home-concept-link" href="{% if user.is_staff %}{% url 'admin:core_versaoclassificacao_changelist' %}{% else %}{% url 'gestao' %}{% endif %}">Ir para tabela</a>
+            </div>
+        </article>
+
+        <article class="home-concept-panel" id="concept-base-legal" hidden>
+            <h2 class="home-concept-title">Base Legal e Técnica (<code>base_legal_tecnica</code>)</h2>
+            <p class="home-concept-question"><strong>Pergunta que responde:</strong> <em>Qual norma ou ato fundamenta o classificador e suas alterações?</em></p>
+            <p class="home-concept-body"><strong>O que faz:</strong> Cataloga o <strong>arcabouço legal e técnico</strong> (leis, constituições, portarias, manuais como o MCASP e afins), registrando esfera federativa, tipo legal, número e órgão responsável pela promulgação. O objetivo é garantir rastreabilidade normativa, permitindo saber exatamente qual instrumento jurídico ou técnico embasa a criação, vigência ou alteração de elementos da classificação.</p>
+            <div class="home-concept-actions">
+                <a class="home-concept-link" href="{% if user.is_staff %}{% url 'admin:core_baselegaltecnica_changelist' %}{% else %}{% url 'gestao' %}{% endif %}">Ir para tabela</a>
+            </div>
+        </article>
+
+        <article class="home-concept-panel" id="concept-abreviacoes" hidden>
+            <h2 class="home-concept-title">Lista de Abreviações (<code>lista_abreviacoes</code>)</h2>
+            <p class="home-concept-question"><strong>Pergunta que responde:</strong> <em>Qual é a abreviação padronizada para um termo da nomenclatura?</em></p>
+            <p class="home-concept-body"><strong>O que faz:</strong> Mantém um <strong>catálogo de abreviações léxicas</strong> (forma completa do termo → abreviação sugerida), com controle de registro no tempo. Com isso, há uma padronização da escrita e da abreviação dos nomes das codificações, especialmente quando há limite de caracteres em sistemas ou relatórios, evitando abreviações inconsistentes para o mesmo termo.</p>
+            <div class="home-concept-actions">
+                <a class="home-concept-link" href="{% if user.is_staff %}{% url 'admin:core_aliaslexico_changelist' %}{% else %}{% url 'gestao' %}{% endif %}">Ir para tabela</a>
+            </div>
+        </article>
     </div>
 </section>
+
+<script>
+(function () {
+    const cards = document.querySelectorAll(".home-nav-card[data-concept-target]");
+    const panels = document.querySelectorAll(".home-concept-panel");
+
+    cards.forEach(function (card) {
+        card.addEventListener("click", function () {
+            const targetId = "concept-" + card.dataset.conceptTarget;
+            panels.forEach(function (panel) {
+                panel.hidden = panel.id !== targetId;
+            });
+            cards.forEach(function (btn) {
+                const isActive = btn === card;
+                btn.classList.toggle("is-active", isActive);
+                btn.setAttribute("aria-expanded", isActive ? "true" : "false");
+            });
+        });
+    });
+})();
+</script>
 {% endblock %}

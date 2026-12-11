@@ -22,6 +22,7 @@ Version numbers follow [Semantic Versioning](https://semver.org/).
 - `--complete-zeros` strips dots from `receita_cod` and right-pads with zeros to the mask width; without the flag, a shorter code still refuses and the message points to that option
 - The home page is public and shares one header with every future page. A visitor sees Sign in, and a staff user sees the management area and links to each maintenance list
 - `/gestao/` opens the Django admin, passing through the admin login when no one is signed in, and the admin shows the classifier name in its header
+- Clicking any of the eight home navigation cards reveals its justified conceptual description below the cards (one at a time, hidden on initial load) with an "Ir para tabela" link to the corresponding changelist (or `/gestao/` for non-staff users)
 
 ### Fixed
 
