@@ -44,9 +44,9 @@ Modos:
   3  Lê receita_cod, receita_nome e receita_descricao; cola órfãs na
      descrição do item anterior; matriz=true em toda linha.
   4  Remapeia colunas com flags ORIGEM:destino. Obrigatórios: --code e
-     --name. Opcionais: --desc, --law-ref, --adm-info, --status, --matriz.
-     Sem --matriz, matriz=true após receita_nome. Ordem do CSV = ordem das
-     flags. Recusa se a coluna de origem não existir.
+     --name. Opcionais: --desc, --legal-ref, --legal-binding, --adm-info,
+     --status, --matriz. Sem --matriz, matriz=true após receita_nome.
+     Ordem do CSV = ordem das flags. Recusa se a coluna de origem não existir.
 
 Exemplos:
   python scripts/prepare.py planilha.xlsx --mode 1
@@ -65,7 +65,8 @@ _MODE4_FLAGS = {
     "--code": "receita_cod",
     "--name": "receita_nome",
     "--desc": "receita_descricao",
-    "--law-ref": "base_legal_tecnica_referencia",
+    "--legal-ref": "base_legal_tecnica_referencia",
+    "--legal-binding": "destinacao_legal",
     "--adm-info": "informacoes_gerenciais",
     "--status": "status",
     "--matriz": "matriz",

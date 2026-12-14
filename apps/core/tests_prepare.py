@@ -210,6 +210,7 @@ class PrepareModeTests(SimpleTestCase):
                     "Código",
                     "Descrição",
                     "Suporte Documental",
+                    "Destinação",
                     "Amparo Legal",
                     "Status",
                 ]
@@ -220,6 +221,7 @@ class PrepareModeTests(SimpleTestCase):
                     "1100.00.00",
                     "Registra a receita tributária.",
                     "Lei A",
+                    "Destinação A",
                     "Nota A",
                     "Ativo",
                 ]
@@ -230,6 +232,7 @@ class PrepareModeTests(SimpleTestCase):
                     "1000.00.00",
                     "Registra as receitas correntes.",
                     "Lei B",
+                    "Destinação B",
                     "Nota B",
                     "Inativo",
                 ]
@@ -245,6 +248,7 @@ class PrepareModeTests(SimpleTestCase):
                     _ColumnMap("Especificação", "receita_nome"),
                     _ColumnMap("Descrição", "receita_descricao"),
                     _ColumnMap("Suporte Documental", "base_legal_tecnica_referencia"),
+                    _ColumnMap("Destinação", "destinacao_legal"),
                     _ColumnMap("Amparo Legal", "informacoes_gerenciais"),
                     _ColumnMap("Status", "status"),
                 ],
@@ -261,6 +265,7 @@ class PrepareModeTests(SimpleTestCase):
                 "matriz",
                 "receita_descricao",
                 "base_legal_tecnica_referencia",
+                "destinacao_legal",
                 "informacoes_gerenciais",
                 "status",
             ],
@@ -268,7 +273,8 @@ class PrepareModeTests(SimpleTestCase):
         self.assertEqual(rows[1][0], "1000.00.00")
         self.assertEqual(rows[1][1], "Receitas Correntes")
         self.assertEqual(rows[1][2], "true")
-        self.assertEqual(rows[1][6], "Inativo")
+        self.assertEqual(rows[1][5], "Destinação B")
+        self.assertEqual(rows[1][7], "Inativo")
         self.assertEqual(rows[2][0], "1100.00.00")
         self.assertEqual(rows[2][2], "true")
 
@@ -341,6 +347,87 @@ class PrepareModeTests(SimpleTestCase):
             )
         self.assertEqual(code, 2)
         self.assertIn("exige --code e --name", stderr.getvalue())
+
+    def test_command_mode4_rejects_law_ref_and_accepts_legal_flags(self):
+        stderr = io.StringIO()
+        with redirect_stderr(stderr):
+            unknown = main(
+                [
+                    "prepare.py",
+                    "arquivo.xlsx",
+                    "--mode",
+                    "4",
+                    "--code",
+                    "Código:receita_cod",
+                    "--name",
+                    "Nome:receita_nome",
+                    "--law-ref",
+                    "Lei:base_legal_tecnica_referencia",
+                ]
+            )
+        self.assertEqual(unknown, 2)
+        self.assertIn("Opção desconhecida '--law-ref'", stderr.getvalue())
+        with tempfile.TemporaryDirectory() as directory:
+            directory_path = Path(directory)
+            source = directory_path / "ementario.xlsx"
+            book = Workbook()
+            sheet = book.active
+            sheet.append(["Código", "Nome", "Lei", "Vinculo"])
+            sheet.append(["1000", "Correntes", "Lei A", "Dest A"])
+            book.save(source)
+            book.close()
+            destination = prepare_xlsx(
+                source,
+                "4",
+                directory_path / "saida",
+                column_maps=[
+                    _ColumnMap("Código", "receita_cod"),
+                    _ColumnMap("Nome", "receita_nome"),
+                    _ColumnMap("Lei", "base_legal_tecnica_referencia"),
+                    _ColumnMap("Vinculo", "destinacao_legal"),
+                ],
+            )
+            rows = list(csv.reader(destination.open(encoding="utf-8", newline="")))
+        self.assertEqual(
+            rows[0],
+            [
+                "receita_cod",
+                "receita_nome",
+                "matriz",
+                "base_legal_tecnica_referencia",
+                "destinacao_legal",
+            ],
+        )
+        self.assertEqual(rows[1], ["1000", "Correntes", "true", "Lei A", "Dest A"])
+        from scripts.prepare import _parse_args
+
+        path, mode, maps = _parse_args(
+            [
+                "prepare.py",
+                "arquivo.xlsx",
+                "--mode",
+                "4",
+                "--code",
+                "Código:receita_cod",
+                "--name",
+                "Nome:receita_nome",
+                "--legal-ref",
+                "Lei:base_legal_tecnica_referencia",
+                "--legal-binding",
+                "Vinculo:destinacao_legal",
+            ]
+        )
+        self.assertEqual(mode, "4")
+        self.assertEqual(
+            [(item.source, item.target) for item in maps],
+            [
+                ("Código", "receita_cod"),
+                ("Nome", "receita_nome"),
+                ("Lei", "base_legal_tecnica_referencia"),
+                ("Vinculo", "destinacao_legal"),
+            ],
+        )
+        self.assertEqual(path, Path("arquivo.xlsx"))
 
     def test_command_rejects_an_unknown_mode(self):
         stderr = io.StringIO()
