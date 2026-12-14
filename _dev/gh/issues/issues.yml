@@ -2,19 +2,19 @@ name: issues
 account: splor-mg
 
 data:
-  issues_amount: 89
+  issues_amount: 90
   issues_open: 29
-  issues_closed: 60
-  issues_closed_%: 67
+  issues_closed: 61
+  issues_closed_%: 68
   issues_todo: 16
   issues_in_progress: 9
   issues_review: 0
   issues_waiting: 0
-  last_issue_id_created: 95
-  last_issue_id_closed: 94
-  last_issue_created: '2026-12-10T16:13:20Z'
-  last_issue_closed: '2026-12-10T14:40:30Z'
-  last_issue_updated: '2026-12-10T17:44:15Z'
+  last_issue_id_created: 96
+  last_issue_id_closed: 96
+  last_issue_created: '2026-12-11T13:10:37Z'
+  last_issue_closed: '2026-12-11T13:57:24Z'
+  last_issue_updated: '2026-12-11T13:57:24Z'
   last_user_auth: carloshob
 
 issues:
@@ -729,3 +729,11 @@ issues:
   created: '2026-12-10T16:13:20Z'
   closed: null
   url: https://github.com/splor-mg/classificador-receita/issues/95
+
+- number: 96
+  title: (ui) Exibir texto conceitual abaixo dos cartões na página inicial com link para a tabela
+  status: CLOSED
+  author: carloshob
+  created: '2026-12-11T13:10:37Z'
+  closed: '2026-12-11T13:57:24Z'
+  url: https://github.com/splor-mg/classificador-receita/issues/96

@@ -1,23 +1,24 @@
 ---
 title: (ui) Exibir texto conceitual abaixo dos cartões na página inicial com link para a tabela
-state: O
+state: C
 author: carloshob
 created: '2026-12-11T13:10:37Z'
-updated: '2026-12-11T13:10:40Z'
-closed: null
-assignees: []
+updated: '2026-12-11T13:57:24Z'
+closed: '2026-12-11T13:57:24Z'
+assignees:
+- carloshob
 labels:
 - new-feature
-type: null
+type: 3 - Baixa
 projects:
 - name: Gestão à Vista AID
   number: 13
   id: PVT_kwDOByfrJc4AmH_f
-  Status: Backlog
-  Projeto: null
+  Status: Done
+  Projeto: Datamart
+  Data início: '2026-12-01'
+  Data de vencimento: '2026-12-31'
   Planejado: null
-  Data início: null
-  Data de vencimento: null
   tags: null
 milestone: Migração de Dados
 relationships:
@@ -152,4 +153,20 @@ body: |-
 - date: 2026-12-11T13:10:43Z
   reg: project:added:project
   author: carloshob
+
+- date: 2026-12-11T13:12:08Z
+  reg: assignee:added:carloshob
+  author: carloshob
+
+- date: 2026-12-11T13:12:15Z
+  reg: project:status_changed:unknown-project:unknown
+  author: carloshob
+
+- date: 2026-12-11T13:57:24Z
+  reg: state:closed
+  author: carloshob
+
+- date: 2026-12-11T13:57:26Z
+  reg: project:status_changed:unknown-project:unknown
+  author: github-project-automation[bot]
 ---
