@@ -3,18 +3,18 @@ account: splor-mg
 
 data:
   issues_amount: 90
-  issues_open: 29
-  issues_closed: 61
-  issues_closed_%: 68
+  issues_open: 28
+  issues_closed: 62
+  issues_closed_%: 69
   issues_todo: 16
   issues_in_progress: 9
   issues_review: 0
   issues_waiting: 0
   last_issue_id_created: 96
-  last_issue_id_closed: 96
+  last_issue_id_closed: 95
   last_issue_created: '2026-12-11T13:10:37Z'
-  last_issue_closed: '2026-12-11T13:57:24Z'
-  last_issue_updated: '2026-12-14T16:56:31Z'
+  last_issue_closed: '2026-12-14T17:01:19Z'
+  last_issue_updated: '2026-12-14T17:01:19Z'
   last_user_auth: carloshob
 
 issues:
@@ -724,10 +724,10 @@ issues:
 
 - number: 95
   title: (ui) Substituir os cartões inferiores da página inicial por oito elementos de navegação
-  status: OPEN
+  status: CLOSED
   author: carloshob
   created: '2026-12-10T16:13:20Z'
-  closed: null
+  closed: '2026-12-14T17:01:19Z'
   url: https://github.com/splor-mg/classificador-receita/issues/95
 
 - number: 96
