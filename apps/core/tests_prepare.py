@@ -9,7 +9,7 @@ from pathlib import Path
 from django.test import SimpleTestCase
 from openpyxl import Workbook
 
-from scripts.prepare import PrepareError, main, prepare_xlsx
+from scripts.prepare import PrepareError, _ColumnMap, main, prepare_xlsx
 
 _HEADER = [
     "CD_CATEGORIA",
@@ -198,10 +198,154 @@ class PrepareModeTests(SimpleTestCase):
             self.assertIn("nome sem código", str(named.exception))
             self.assertEqual(list(directory_path.glob("*.csv")), [])
 
+    def test_mode4_remaps_columns_in_flag_order_and_defaults_matriz(self):
+        with tempfile.TemporaryDirectory() as directory:
+            directory_path = Path(directory)
+            source = directory_path / "ementario.xlsx"
+            book = Workbook()
+            sheet = book.active
+            sheet.append(
+                [
+                    "Especificação",
+                    "Código",
+                    "Descrição",
+                    "Suporte Documental",
+                    "Amparo Legal",
+                    "Status",
+                ]
+            )
+            sheet.append(
+                [
+                    "Receita Tributária",
+                    "1100.00.00",
+                    "Registra a receita tributária.",
+                    "Lei A",
+                    "Nota A",
+                    "Ativo",
+                ]
+            )
+            sheet.append(
+                [
+                    "Receitas Correntes",
+                    "1000.00.00",
+                    "Registra as receitas correntes.",
+                    "Lei B",
+                    "Nota B",
+                    "Inativo",
+                ]
+            )
+            book.save(source)
+            book.close()
+            destination = prepare_xlsx(
+                source,
+                "4",
+                directory_path / "saida",
+                column_maps=[
+                    _ColumnMap("Código", "receita_cod"),
+                    _ColumnMap("Especificação", "receita_nome"),
+                    _ColumnMap("Descrição", "receita_descricao"),
+                    _ColumnMap("Suporte Documental", "base_legal_tecnica_referencia"),
+                    _ColumnMap("Amparo Legal", "informacoes_gerenciais"),
+                    _ColumnMap("Status", "status"),
+                ],
+            )
+            rows = list(csv.reader(destination.open(encoding="utf-8", newline="")))
+            raw = destination.read_bytes()
+        self.assertEqual(destination.name, "ementario.csv")
+        self.assertFalse(raw.startswith(b"\xef\xbb\xbf"))
+        self.assertEqual(
+            rows[0],
+            [
+                "receita_cod",
+                "receita_nome",
+                "matriz",
+                "receita_descricao",
+                "base_legal_tecnica_referencia",
+                "informacoes_gerenciais",
+                "status",
+            ],
+        )
+        self.assertEqual(rows[1][0], "1000.00.00")
+        self.assertEqual(rows[1][1], "Receitas Correntes")
+        self.assertEqual(rows[1][2], "true")
+        self.assertEqual(rows[1][6], "Inativo")
+        self.assertEqual(rows[2][0], "1100.00.00")
+        self.assertEqual(rows[2][2], "true")
+
+    def test_mode4_matriz_flag_keeps_flag_order_and_converts_values(self):
+        with tempfile.TemporaryDirectory() as directory:
+            directory_path = Path(directory)
+            source = directory_path / "ementario.xlsx"
+            book = Workbook()
+            sheet = book.active
+            sheet.append(["Código", "Nome", "Nivel", "Desc"])
+            sheet.append(["1100", "Tributária", "D", "Texto"])
+            sheet.append(["1000", "Correntes", "M", "Texto 2"])
+            book.save(source)
+            book.close()
+            destination = prepare_xlsx(
+                source,
+                "4",
+                directory_path / "saida",
+                column_maps=[
+                    _ColumnMap("Código", "receita_cod"),
+                    _ColumnMap("Nome", "receita_nome"),
+                    _ColumnMap("Desc", "receita_descricao"),
+                    _ColumnMap("Nivel", "matriz"),
+                ],
+            )
+            rows = list(csv.reader(destination.open(encoding="utf-8", newline="")))
+        self.assertEqual(
+            rows[0],
+            ["receita_cod", "receita_nome", "receita_descricao", "matriz"],
+        )
+        self.assertEqual(rows[1], ["1000", "Correntes", "Texto 2", "true"])
+        self.assertEqual(rows[2], ["1100", "Tributária", "Texto", "false"])
+
+    def test_mode4_refuses_a_missing_source_column(self):
+        with tempfile.TemporaryDirectory() as directory:
+            directory_path = Path(directory)
+            source = directory_path / "ementario.xlsx"
+            book = Workbook()
+            sheet = book.active
+            sheet.append(["Código", "Nome"])
+            sheet.append(["1000", "Correntes"])
+            book.save(source)
+            book.close()
+            with self.assertRaises(PrepareError) as missing:
+                prepare_xlsx(
+                    source,
+                    "4",
+                    directory_path,
+                    column_maps=[
+                        _ColumnMap("Código", "receita_cod"),
+                        _ColumnMap("Nome", "receita_nome"),
+                        _ColumnMap("Descrição", "receita_descricao"),
+                    ],
+                )
+            self.assertIn("Descrição", str(missing.exception))
+            self.assertEqual(list(directory_path.glob("*.csv")), [])
+
+    def test_command_mode4_requires_code_and_name(self):
+        stderr = io.StringIO()
+        with redirect_stderr(stderr):
+            code = main(
+                [
+                    "prepare.py",
+                    "arquivo.xlsx",
+                    "--mode",
+                    "4",
+                    "--code",
+                    "Código:receita_cod",
+                ]
+            )
+        self.assertEqual(code, 2)
+        self.assertIn("exige --code e --name", stderr.getvalue())
+
     def test_command_rejects_an_unknown_mode(self):
         stderr = io.StringIO()
         with redirect_stderr(stderr):
-            code = main(["prepare.py", "arquivo.xlsx", "--mode", "4"])
+            code = main(["prepare.py", "arquivo.xlsx", "--mode", "5"])
         self.assertEqual(code, 1)
         self.assertIn("ainda não está definido", stderr.getvalue())
 
