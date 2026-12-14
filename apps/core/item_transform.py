@@ -9,7 +9,10 @@ permanece: o pai usa o ``item_id`` da primeira linha desse código. Pai ausente
 deixa ``parent_item_id`` vazio e segue; a linha volta na lista de lacunas.
 Com ``complete_zeros``, pontos saem do código e zeros à direita completam a
 máscara. Sem a flag, código mais curto que a máscara recusa e aponta a opção.
-Os outros erros não gravam o arquivo.
+Com ``status``, a coluna ``status`` é aceita só na entrada: linhas cujo valor
+bate com o da flag (após strip e casefold) ficam com início de vigência vazio
+e fim no dia anterior a ``valid_init``; as demais seguem as flags de vigência.
+A coluna ``status`` não sai no arquivo. Os outros erros não gravam o arquivo.
 """
 
 from __future__ import annotations
@@ -23,6 +26,7 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
+STATUS_COLUMN = "status"
 OUTPUT_COLUMNS = (
     "item_id",
     "item_ref",
@@ -206,6 +210,7 @@ def transform_csv(
     system_init: str | None = None,
     system_end: bool = False,
     complete_zeros: bool = False,
+    status: str | None = None,
     recorded_at: datetime.datetime | None = None,
 ) -> list[ParentGap]:
     """Reescreve ``path``. Pai ausente fica vazio e volta na lista."""
@@ -218,6 +223,18 @@ def transform_csv(
     forced_valid_end = (
         None if valid_end is None else calendar_date(valid_end, "--valid-end", allow_sentinel=True)
     )
+    status_match = None if status is None else status.strip()
+    if status is not None and status_match == "":
+        raise ItemTransformError("Informe o valor de --status.")
+    if status_match is not None and forced_valid_init is None:
+        raise ItemTransformError(
+            "A opção '--status' exige '--valid-init'. O arquivo não foi alterado."
+        )
+    status_end = None
+    if status_match is not None and forced_valid_init is not None:
+        status_end = (
+            datetime.date.fromisoformat(forced_valid_init) - datetime.timedelta(days=1)
+        ).isoformat()
     moment = recorded_at if recorded_at is not None else datetime.datetime.now()
     forced_system_init = None if system_init is None else record_stamp(system_init, moment)
     path = Path(path)
@@ -231,7 +248,7 @@ def transform_csv(
     if not rows:
         raise ItemTransformError(f"O arquivo '{path}' não tem cabeçalho.")
     header = [name.strip() for name in rows[0]]
-    _refuse_header(header)
+    _refuse_header(header, status_flag=status_match)
     source_lines = _source_lines(raw, rows, delimiter)
     masks = load_masks(seed_path)
     formed_rows: list[dict[str, str]] = []
@@ -252,12 +269,20 @@ def transform_csv(
             item["matriz"] = forced_matriz
         if forced_gerado is not None:
             item["item_gerado"] = forced_gerado
-        if forced_valid_init is not None:
-            item["data_vigencia_inicio"] = forced_valid_init
-        if forced_valid_end is not None:
-            item["data_vigencia_fim"] = forced_valid_end
+        status_closed = (
+            status_match is not None
+            and values.get(STATUS_COLUMN, "").strip().casefold() == status_match.casefold()
+        )
+        if status_closed:
+            item["data_vigencia_inicio"] = ""
+            item["data_vigencia_fim"] = status_end or ""
         else:
-            item["data_vigencia_fim"] = _blank_as_sentinel(item.get("data_vigencia_fim", ""))
+            if forced_valid_init is not None:
+                item["data_vigencia_inicio"] = forced_valid_init
+            if forced_valid_end is not None:
+                item["data_vigencia_fim"] = forced_valid_end
+            else:
+                item["data_vigencia_fim"] = _blank_as_sentinel(item.get("data_vigencia_fim", ""))
         if forced_system_init is not None:
             item["data_registro_inicio"] = forced_system_init
         if system_end:
@@ -446,8 +471,19 @@ def _estrutura_width(estrutura: str) -> int:
     return sum(1 for char in estrutura if char.isdigit() or char in "Xx")
 
 
-def _refuse_header(header: list[str]) -> None:
+def _refuse_header(header: list[str], *, status_flag: str | None = None) -> None:
+    has_status = STATUS_COLUMN in header
+    if status_flag is not None and not has_status:
+        raise ItemTransformError(
+            "A opção '--status' exige a coluna 'status'. O arquivo não foi alterado."
+        )
+    if status_flag is None and has_status:
+        raise ItemTransformError(
+            "A coluna 'status' exige a opção '--status'. O arquivo não foi alterado."
+        )
     allowed = set(OUTPUT_COLUMNS) | set(RECORD_COLUMNS)
+    if status_flag is not None:
+        allowed.add(STATUS_COLUMN)
     for name in header:
         if name not in allowed:
             raise ItemTransformError(

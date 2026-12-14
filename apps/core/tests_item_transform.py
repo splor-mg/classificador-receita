@@ -477,6 +477,84 @@ class ItemTransformTests(SimpleTestCase):
         )
         self.assertEqual(thirteen.segments[-1].nivel_id, "NIVEL-9")
 
+    def test_status_flag_closes_matching_rows_and_keeps_the_others(self):
+        with tempfile.TemporaryDirectory() as directory:
+            directory_path = Path(directory)
+            seed = directory_path / "niveis.csv"
+            item = directory_path / "itens.csv"
+            seed.write_bytes(_csv_bytes(_level_seed()))
+            item.write_bytes(
+                _csv_bytes(
+                    [
+                        ["receita_cod", "status"],
+                        ["1000000000", "E"],
+                        ["1100000000", "I"],
+                        ["1110000000", "A"],
+                        ["1111000000", " e "],
+                        ["1111100000", ""],
+                    ]
+                )
+            )
+            transform_csv(
+                item,
+                seed,
+                classification=CLASS_10,
+                valid_init="2014-01-01",
+                valid_end="sentinel",
+                status="E",
+            )
+            rows = list(csv.reader(item.open(encoding="utf-8", newline="")))
+        self.assertEqual(rows[0], list(OUTPUT_COLUMNS))
+        self.assertNotIn("status", rows[0])
+        self.assertEqual(self._cell(rows, 1, "data_vigencia_inicio"), "")
+        self.assertEqual(self._cell(rows, 1, "data_vigencia_fim"), "2013-12-31")
+        self.assertEqual(self._cell(rows, 2, "data_vigencia_inicio"), "2014-01-01")
+        self.assertEqual(self._cell(rows, 2, "data_vigencia_fim"), "9999-12-31")
+        self.assertEqual(self._cell(rows, 3, "data_vigencia_inicio"), "2014-01-01")
+        self.assertEqual(self._cell(rows, 3, "data_vigencia_fim"), "9999-12-31")
+        self.assertEqual(self._cell(rows, 4, "data_vigencia_inicio"), "")
+        self.assertEqual(self._cell(rows, 4, "data_vigencia_fim"), "2013-12-31")
+        self.assertEqual(self._cell(rows, 5, "data_vigencia_inicio"), "2014-01-01")
+        self.assertEqual(self._cell(rows, 5, "data_vigencia_fim"), "9999-12-31")
+
+    def test_status_flag_refuses_without_valid_init_or_mismatched_column(self):
+        with tempfile.TemporaryDirectory() as directory:
+            directory_path = Path(directory)
+            seed = directory_path / "niveis.csv"
+            item = directory_path / "itens.csv"
+            seed.write_bytes(_csv_bytes(_level_seed()))
+            with_status = _csv_bytes(
+                [
+                    ["receita_cod", "status"],
+                    ["1000000000", "E"],
+                ]
+            )
+            without_status = _csv_bytes(
+                [
+                    ["receita_cod"],
+                    ["1000000000"],
+                ]
+            )
+            item.write_bytes(with_status)
+            with self.assertRaises(ItemTransformError) as missing_init:
+                transform_csv(item, seed, status="E")
+            self.assertIn("'--valid-init'", str(missing_init.exception))
+            self.assertEqual(item.read_bytes(), with_status)
+            with self.assertRaises(ItemTransformError) as column_without_flag:
+                transform_csv(item, seed, valid_init="2014-01-01")
+            self.assertIn("exige a opção '--status'", str(column_without_flag.exception))
+            self.assertEqual(item.read_bytes(), with_status)
+            item.write_bytes(without_status)
+            with self.assertRaises(ItemTransformError) as flag_without_column:
+                transform_csv(
+                    item,
+                    seed,
+                    valid_init="2014-01-01",
+                    status="E",
+                )
+            self.assertIn("exige a coluna 'status'", str(flag_without_column.exception))
+            self.assertEqual(item.read_bytes(), without_status)
+
 
 class TransformCommandTests(SimpleTestCase):
     def test_command_writes_the_file(self):
@@ -719,3 +797,39 @@ class TransformCommandTests(SimpleTestCase):
         self.assertEqual(rows[1][header.index("item_id")], "IT-1000000000")
         self.assertEqual(rows[2][header.index("receita_cod")], "1100000000")
         self.assertEqual(rows[2][header.index("parent_item_id")], "IT-1000000000")
+
+    def test_command_status_flag_forms_closed_and_open_rows(self):
+        with tempfile.TemporaryDirectory() as directory:
+            item = Path(directory) / "status.csv"
+            item.write_bytes(
+                _csv_bytes(
+                    [
+                        ["receita_cod", "status"],
+                        ["1000000000", "E"],
+                        ["1100000000", "I"],
+                    ]
+                )
+            )
+            with redirect_stdout(io.StringIO()):
+                code = main(
+                    [
+                        "transform.py",
+                        str(item),
+                        "--classificacao",
+                        CLASS_10,
+                        "--valid-init",
+                        "2014-01-01",
+                        "--valid-end",
+                        "sentinel",
+                        "--status",
+                        "E",
+                    ]
+                )
+            rows = list(csv.reader(item.open(encoding="utf-8", newline="")))
+        self.assertEqual(code, 0)
+        header = rows[0]
+        self.assertNotIn("status", header)
+        self.assertEqual(rows[1][header.index("data_vigencia_inicio")], "")
+        self.assertEqual(rows[1][header.index("data_vigencia_fim")], "2013-12-31")
+        self.assertEqual(rows[2][header.index("data_vigencia_inicio")], "2014-01-01")
+        self.assertEqual(rows[2][header.index("data_vigencia_fim")], "9999-12-31")

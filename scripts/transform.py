@@ -8,7 +8,10 @@ informado. Com ``--matriz``, toda a coluna ``matriz`` recebe ``true`` ou
 antes da formação, na mesma conclusão. ``--gerado`` preenche ``item_gerado``.
 ``--valid-init`` e ``--valid-end`` preenchem a vigência. ``--system-init`` e
 ``--system-end`` preenchem o registro. ``--complete-zeros`` remove pontos do
-código e completa zeros à direita até a máscara. Pai ausente deixa
+código e completa zeros à direita até a máscara. ``--status`` exige a coluna
+``status`` e ``--valid-init``: linhas com o valor informado ficam com início
+de vigência vazio e fim no dia anterior a ``--valid-init``; as demais seguem
+as flags; a coluna ``status`` some no arquivo. Pai ausente deixa
 ``parent_item_id`` vazio, grava o restante e registra a linha em
 ``.log/<arquivo>``. Não preenche item_ref.
 
@@ -31,7 +34,8 @@ _USAGE = (
     "[--title <coluna>] [--text <coluna>] [--classificacao <valor>] "
     "[--matriz true|false] [--gerado true|false] "
     "[--valid-init <data>] [--valid-end <data|sentinel>] "
-    "[--system-init <data>] [--system-end] [--complete-zeros]"
+    "[--system-init <data>] [--system-end] [--complete-zeros] "
+    "[--status <valor>]"
 )
 _VALUE_FLAGS = (
     "--classificacao",
@@ -42,6 +46,7 @@ _VALUE_FLAGS = (
     "--valid-init",
     "--valid-end",
     "--system-init",
+    "--status",
 )
 
 
@@ -58,6 +63,7 @@ class _Request:
     system_init: str | None = None
     system_end: bool = False
     complete_zeros: bool = False
+    status: str | None = None
 
 
 def _parse_args(args: list[str]) -> _Request:
@@ -104,6 +110,7 @@ def _store_flag(request: _Request, token: str, value: str) -> None:
         "--valid-init": "valid_init",
         "--valid-end": "valid_end",
         "--system-init": "system_init",
+        "--status": "status",
     }[token]
     if getattr(request, field) is not None:
         raise ValueError(f"A opção '{token}' foi informada duas vezes.")
@@ -164,6 +171,7 @@ def main(argv: list[str] | None = None) -> int:
             system_init=request.system_init,
             system_end=request.system_end,
             complete_zeros=request.complete_zeros,
+            status=request.status,
         )
         if temporary is not None:
             os.replace(temporary, path)
