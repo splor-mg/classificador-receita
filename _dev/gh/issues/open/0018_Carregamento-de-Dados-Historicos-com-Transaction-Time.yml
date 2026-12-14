@@ -3,7 +3,7 @@ title: Carregamento de Dados Históricos com Transaction Time
 state: O
 author: carloshob
 created: '2025-11-28T19:54:59Z'
-updated: '2026-12-14T16:56:31Z'
+updated: '2026-12-14T18:01:40Z'
 closed: null
 assignees:
 - carloshob
@@ -80,4 +80,57 @@ body: |-
 - date: 2025-12-05T16:59:37Z
   reg: relationship:parent_added
   author: carloshob
+
+- date: 2026-12-14T16:56:31Z
+  reg: comment
+  author: carloshob
+  body: |-
+    Em [6720d7d](https://github.com/splor-mg/classificador-receita/commit/6720d7d0f186a7cd5881ed169928172c25d5d3db) foi implementado prepare --mode 4 e o help passo a passo dos modes 1–4.
+    
+    O mode 4 lê apenas .xlsx, remapeia colunas com flags no formato ORIGEM:destino (--code e --name obrigatórios; --desc, --law-ref, --adm-info, --status e --matriz opcionais), recusa se a coluna de origem não existir, não trata órfãs, ordena por receita_cod e grava UTF-8 sem BOM em _dev/.archive/<stem>.csv. A ordem das colunas no CSV segue a ordem das flags; sem --matriz, a coluna matriz entra com true logo após receita_nome. Com --matriz, aceita M/D/true/false. A coluna status é preservada para tratamento posterior no transform.
+    
+    Exemplo: poetry run task prepare -- planilha.xlsx --mode 4 --code Código:receita_cod --name 'Especificação:receita_nome' --desc Descrição:receita_descricao --law-ref 'Suporte Documental':base_legal_tecnica_referencia --adm-info 'Amparo Legal':informacoes_gerenciais --status Status:status
+
+- date: 2026-12-14T18:01:40Z
+  reg: comment
+  author: carloshob
+  body: |-
+    Com [7d61fa8](https://github.com/splor-mg/classificador-receita/commit/c7a7b6d61fa4bf84a0d4d0d2b7723ac6838038fb) foi implementado ajuste no  `transform --status`.
+    
+    ### Objetivo
+    Permitir que o `transform` trate a coluna temporária `status` (vinda do `prepare --mode 4`), fechando a vigência das linhas cujo valor bate com o da flag.
+    
+    ### Comportamento
+    - `--status <valor>` exige `--valid-init` e a coluna `status`.
+    - Comparação: `strip` + `casefold` (ex.: `" e "` com `--status E`).
+    - Linhas compatíveis: `data_vigencia_inicio` vazia; `data_vigencia_fim` = dia anterior a `--valid-init`.
+    - Demais linhas: vigência pelas flags (`--valid-init` / `--valid-end`, ex. `sentinel`).
+    - A coluna `status` não sai no arquivo formado.
+    - Recusas (arquivo intacto):
+      - `--status` sem `--valid-init`
+      - coluna `status` sem `--status`
+      - `--status` sem coluna `status`
+    
+    ### Exemplo
+    ```bash
+    poetry run task transform -- _dev/.archive/receita_uniao_2014.csv \
+      --classificacao CLASS-RECEITA-UNIAO-2001 \
+      --gerado false \
+      --valid-init 2014-01-01 \
+      --valid-end sentinel \
+      --system-init 2014-01-01 \
+      --system-end \
+      --complete-zeros \
+      --status E
+    ```
+    
+    ### Arquivos
+    - `apps/core/item_transform.py`
+    - `scripts/transform.py`
+    - `apps/core/tests_item_transform.py`
+    - `CHANGELOG.md` ([Unreleased])
+    - `pyproject.toml` (help da task)
+    
+    ### Testes
+    `USE_SQLITE=1 poetry run python manage.py test apps.core.tests_item_transform` — 29 OK.
 ---
