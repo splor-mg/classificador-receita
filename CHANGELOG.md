@@ -6,6 +6,10 @@ Version numbers follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- `prepare --mode 4` uses a single `--change-name` flag with one or more `ORIGEM:destino` pairs (must include `receita_cod` and `receita_nome`); CSV column order follows pair order; values are copied as text with no `matriz` default or M/D conversion. The old `--code`/`--name`/`--desc`/`--legal-ref`/`--legal-binding`/`--adm-info`/`--status`/`--matriz` flags are removed
+
 ### Added
 
 - Title normalization overwrites the named column, and `--compare` keeps that column while writing the reading beside it. A running-text column can be normalized in place, with double quotes replaced by single quotes. A semicolon-separated file is written with commas, and a field that contains a comma is quoted
@@ -19,7 +23,7 @@ Version numbers follow [Semantic Versioning](https://semver.org/).
 - `prepare --mode 1` reads an occasional classification workbook and writes `receita_cod`, `receita_nome`, `matriz`, and `receita_descricao` as UTF-8 CSV in `_dev/.archive`, with rows ordered by `receita_cod`
 - `prepare --mode 2` builds the 13-digit code and also writes the legal base, the legal destination, and the managerial notes
 - `prepare --mode 3` collapses orphan description rows into the previous item's `receita_descricao` and writes `receita_cod`, `receita_nome`, `matriz` as `true`, and `receita_descricao` as UTF-8 CSV in `_dev/.archive`
-- `prepare --mode 4` remaps workbook columns through `ORIGEM:destino` flags (`--code` and `--name` required; `--desc`, `--legal-ref`, `--legal-binding`, `--adm-info`, `--status`, and `--matriz` optional), keeps flag order in the CSV, defaults `matriz` to `true` when `--matriz` is omitted, and writes UTF-8 CSV in `_dev/.archive`
+- `prepare --mode 4` remaps workbook columns through `--change-name` `ORIGEM:destino` pairs (must include `receita_cod` and `receita_nome`), keeps pair order in the CSV, and writes UTF-8 CSV in `_dev/.archive`
 - `--complete-zeros` strips dots from `receita_cod` and right-pads with zeros to the mask width; without the flag, a shorter code still refuses and the message points to that option
 - `--status` accepts a temporary `status` column (requires `--valid-init`): matching rows get an empty validity start and end on the day before `--valid-init`; other rows keep the validity flags; the column is dropped from the formed file. The run refuses when the flag and the column do not go together
 - The home page is public and shares one header with every future page. A visitor sees Sign in, and a staff user sees the management area and links to each maintenance list

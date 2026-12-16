@@ -198,7 +198,7 @@ class PrepareModeTests(SimpleTestCase):
             self.assertIn("nome sem código", str(named.exception))
             self.assertEqual(list(directory_path.glob("*.csv")), [])
 
-    def test_mode4_remaps_columns_in_flag_order_and_defaults_matriz(self):
+    def test_mode4_remaps_columns_in_change_name_order(self):
         with tempfile.TemporaryDirectory() as directory:
             directory_path = Path(directory)
             source = directory_path / "ementario.xlsx"
@@ -262,7 +262,6 @@ class PrepareModeTests(SimpleTestCase):
             [
                 "receita_cod",
                 "receita_nome",
-                "matriz",
                 "receita_descricao",
                 "base_legal_tecnica_referencia",
                 "destinacao_legal",
@@ -272,13 +271,12 @@ class PrepareModeTests(SimpleTestCase):
         )
         self.assertEqual(rows[1][0], "1000.00.00")
         self.assertEqual(rows[1][1], "Receitas Correntes")
-        self.assertEqual(rows[1][2], "true")
-        self.assertEqual(rows[1][5], "Destinação B")
-        self.assertEqual(rows[1][7], "Inativo")
+        self.assertEqual(rows[1][4], "Destinação B")
+        self.assertEqual(rows[1][6], "Inativo")
         self.assertEqual(rows[2][0], "1100.00.00")
-        self.assertEqual(rows[2][2], "true")
+        self.assertNotIn("matriz", rows[0])
 
-    def test_mode4_matriz_flag_keeps_flag_order_and_converts_values(self):
+    def test_mode4_copies_matriz_as_text_without_conversion(self):
         with tempfile.TemporaryDirectory() as directory:
             directory_path = Path(directory)
             source = directory_path / "ementario.xlsx"
@@ -305,8 +303,8 @@ class PrepareModeTests(SimpleTestCase):
             rows[0],
             ["receita_cod", "receita_nome", "receita_descricao", "matriz"],
         )
-        self.assertEqual(rows[1], ["1000", "Correntes", "Texto 2", "true"])
-        self.assertEqual(rows[2], ["1100", "Tributária", "Texto", "false"])
+        self.assertEqual(rows[1], ["1000", "Correntes", "Texto 2", "M"])
+        self.assertEqual(rows[2], ["1100", "Tributária", "Texto", "D"])
 
     def test_mode4_refuses_a_missing_source_column(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -332,7 +330,7 @@ class PrepareModeTests(SimpleTestCase):
             self.assertIn("Descrição", str(missing.exception))
             self.assertEqual(list(directory_path.glob("*.csv")), [])
 
-    def test_command_mode4_requires_code_and_name(self):
+    def test_command_mode4_requires_change_name_with_code_and_name(self):
         stderr = io.StringIO()
         with redirect_stderr(stderr):
             code = main(
@@ -341,14 +339,15 @@ class PrepareModeTests(SimpleTestCase):
                     "arquivo.xlsx",
                     "--mode",
                     "4",
-                    "--code",
+                    "--change-name",
                     "Código:receita_cod",
                 ]
             )
         self.assertEqual(code, 2)
-        self.assertIn("exige --code e --name", stderr.getvalue())
+        self.assertIn("exige --change-name", stderr.getvalue())
+        self.assertIn("receita_cod e receita_nome", stderr.getvalue())
 
-    def test_command_mode4_rejects_law_ref_and_accepts_legal_flags(self):
+    def test_command_mode4_parses_change_name_pairs_and_rejects_old_flags(self):
         stderr = io.StringIO()
         with redirect_stderr(stderr):
             unknown = main(
@@ -357,16 +356,15 @@ class PrepareModeTests(SimpleTestCase):
                     "arquivo.xlsx",
                     "--mode",
                     "4",
+                    "--change-name",
+                    "Código:receita_cod",
+                    "Nome:receita_nome",
                     "--code",
                     "Código:receita_cod",
-                    "--name",
-                    "Nome:receita_nome",
-                    "--law-ref",
-                    "Lei:base_legal_tecnica_referencia",
                 ]
             )
         self.assertEqual(unknown, 2)
-        self.assertIn("Opção desconhecida '--law-ref'", stderr.getvalue())
+        self.assertIn("Opção desconhecida '--code'", stderr.getvalue())
         with tempfile.TemporaryDirectory() as directory:
             directory_path = Path(directory)
             source = directory_path / "ementario.xlsx"
@@ -393,12 +391,11 @@ class PrepareModeTests(SimpleTestCase):
             [
                 "receita_cod",
                 "receita_nome",
-                "matriz",
                 "base_legal_tecnica_referencia",
                 "destinacao_legal",
             ],
         )
-        self.assertEqual(rows[1], ["1000", "Correntes", "true", "Lei A", "Dest A"])
+        self.assertEqual(rows[1], ["1000", "Correntes", "Lei A", "Dest A"])
         from scripts.prepare import _parse_args
 
         path, mode, maps = _parse_args(
@@ -407,13 +404,10 @@ class PrepareModeTests(SimpleTestCase):
                 "arquivo.xlsx",
                 "--mode",
                 "4",
-                "--code",
+                "--change-name",
                 "Código:receita_cod",
-                "--name",
                 "Nome:receita_nome",
-                "--legal-ref",
                 "Lei:base_legal_tecnica_referencia",
-                "--legal-binding",
                 "Vinculo:destinacao_legal",
             ]
         )

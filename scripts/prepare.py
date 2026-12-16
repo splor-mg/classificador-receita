@@ -10,10 +10,10 @@ Modos:
 3. Lê ``receita_cod``, ``receita_nome`` e ``receita_descricao`` já montados,
    cola linhas órfãs (sem código) na descrição do item anterior e preenche
    ``matriz`` com ``true``.
-4. Remapeia colunas do xlsx pelos mapas ``ORIGEM:destino`` das flags
-   (``--code`` e ``--name`` obrigatórios; demais opcionais). Sem ``--matriz``,
-   a coluna ``matriz`` entra com ``true`` logo após ``receita_nome``. Não
-   trata órfãs. A ordem das colunas no CSV segue a ordem das flags.
+4. Remapeia colunas do xlsx com ``--change-name`` e pares ``ORIGEM:destino``.
+   A lista deve incluir destinos ``receita_cod`` e ``receita_nome``. Valores
+   são copiados como texto (sem conversão). Não trata órfãs. A ordem das
+   colunas no CSV segue a ordem dos pares.
 
 Em todos os modos as linhas saem em ordem crescente de ``receita_cod``, em
 UTF-8 (sem BOM), em ``_dev/.archive/<stem>.csv``.
@@ -22,7 +22,7 @@ Uso:
     python scripts/prepare.py <arquivo.xlsx> --mode 1
     poetry run task prepare -- <arquivo.xlsx> --mode 2
     poetry run task prepare -- <arquivo.xlsx> --mode 3
-    poetry run task prepare -- <arquivo.xlsx> --mode 4 --code Código:receita_cod --name Nome:receita_nome
+    poetry run task prepare -- <arquivo.xlsx> --mode 4 --change-name Código:receita_cod Nome:receita_nome
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 _USAGE = """\
-Uso: python scripts/prepare.py <arquivo.xlsx> --mode <número> [flags do modo 4]
+Uso: python scripts/prepare.py <arquivo.xlsx> --mode <número> [--change-name …]
 
 Modos:
   1  Monta receita_cod (10 dígitos) a partir de CD_CATEGORIA…CD_ITEM;
@@ -43,14 +43,20 @@ Modos:
      informacoes_gerenciais.
   3  Lê receita_cod, receita_nome e receita_descricao; cola órfãs na
      descrição do item anterior; matriz=true em toda linha.
-  4  Remapeia colunas com flags ORIGEM:destino. Obrigatórios: --code e
-     --name. Opcionais: --desc, --legal-ref, --legal-binding, --adm-info,
-     --status, --matriz. Sem --matriz, matriz=true após receita_nome.
-     Ordem do CSV = ordem das flags. Recusa se a coluna de origem não existir.
+  4  Remapeia colunas com --change-name e um ou mais pares ORIGEM:destino.
+     A lista deve incluir receita_cod e receita_nome. Ordem do CSV = ordem
+     dos pares. Use aspas no par quando a origem tiver espaço. Recusa se a
+     coluna de origem não existir.
 
 Exemplos:
   python scripts/prepare.py planilha.xlsx --mode 1
-  poetry run task prepare -- planilha.xlsx --mode 4 --code Código:receita_cod --name 'Especificação:receita_nome'
+  poetry run task prepare -- planilha.xlsx --mode 4 --change-name \\
+    NR:receita_cod \\
+    'Especificação:receita_nome' \\
+    'Descrição:receita_descricao' \\
+    'Suporte Documental:base_legal_tecnica_referencia' \\
+    'Destinação Legal:destinacao_legal' \\
+    'Amparo Legal:informacoes_gerenciais'
 """
 _TEXT_SOURCES = {
     "receita_nome": "DS_CLAS_RECEITA",
@@ -61,16 +67,8 @@ _TEXT_SOURCES = {
 }
 _MODE3_REQUIRED = ("receita_cod", "receita_nome", "receita_descricao")
 _MODE3_OUTPUT = ("receita_cod", "receita_nome", "matriz", "receita_descricao")
-_MODE4_FLAGS = {
-    "--code": "receita_cod",
-    "--name": "receita_nome",
-    "--desc": "receita_descricao",
-    "--legal-ref": "base_legal_tecnica_referencia",
-    "--legal-binding": "destinacao_legal",
-    "--adm-info": "informacoes_gerenciais",
-    "--status": "status",
-    "--matriz": "matriz",
-}
+_MODE4_CHANGE_NAME = "--change-name"
+_MODE4_REQUIRED_TARGETS = ("receita_cod", "receita_nome")
 
 
 @dataclass(frozen=True)
@@ -194,7 +192,8 @@ def prepare_xlsx(
     elif mode == "4":
         if not column_maps:
             raise PrepareError(
-                "O modo 4 exige --code e --name no formato ORIGEM:destino."
+                "O modo 4 exige --change-name com pares ORIGEM:destino "
+                "incluindo receita_cod e receita_nome."
             )
         prepared, output = _prepare_mode4_rows(grid, column_maps)
     else:
@@ -287,54 +286,33 @@ def _prepare_mode4_rows(
 ) -> tuple[list[list[str]], list[str]]:
     header = [_header_name(cell) for cell in grid[0]]
     output = _mode4_output_columns(column_maps)
-    sources_by_target = {item.target: item.source for item in column_maps}
     indexes: dict[str, int] = {}
-    for target in output:
-        if target == "matriz" and target not in sources_by_target:
-            continue
-        source = sources_by_target[target]
-        if source not in header:
-            raise PrepareError(f"O arquivo não tem a coluna '{source}'.")
-        indexes[target] = header.index(source)
+    for item in column_maps:
+        if item.source not in header:
+            raise PrepareError(f"O arquivo não tem a coluna '{item.source}'.")
+        indexes[item.target] = header.index(item.source)
 
     prepared: list[list[str]] = []
-    for line, row in enumerate(grid[1:], start=2):
+    for row in grid[1:]:
         if not any(cell is not None and str(cell).strip() for cell in row):
             continue
         cells: list[str] = []
         for target in output:
-            if target == "matriz" and target not in indexes:
-                cells.append("true")
-                continue
             raw = row[indexes[target]] if indexes[target] < len(row) else None
-            if target == "matriz":
-                cells.append(_matriz_mode4(raw, line, sources_by_target[target]))
-            else:
-                cells.append(_text(raw))
+            cells.append(_text(raw))
         prepared.append(cells)
     return prepared, output
 
 
 def _mode4_output_columns(column_maps: list[_ColumnMap]) -> list[str]:
     targets = [item.target for item in column_maps]
-    if "receita_cod" not in targets or "receita_nome" not in targets:
-        raise PrepareError("O modo 4 exige --code e --name no formato ORIGEM:destino.")
-    if "matriz" in targets:
-        return targets
-    name_at = targets.index("receita_nome")
-    return targets[: name_at + 1] + ["matriz"] + targets[name_at + 1 :]
-
-
-def _matriz_mode4(value: object, line: int, column: str) -> str:
-    text = _text(value).casefold()
-    if text in {"m", "true"}:
-        return "true"
-    if text in {"d", "false"}:
-        return "false"
-    raise PrepareError(
-        f"A linha {line}, coluna '{column}', tem '{_text(value)}'. "
-        "O modo 4 aceita M, D, true ou false em matriz."
-    )
+    missing = [name for name in _MODE4_REQUIRED_TARGETS if name not in targets]
+    if missing:
+        raise PrepareError(
+            "O modo 4 exige --change-name com pares ORIGEM:destino "
+            "incluindo receita_cod e receita_nome."
+        )
+    return targets
 
 
 def _join_description_parts(parts: list[str]) -> str:
@@ -411,20 +389,18 @@ def _digits(value: object, line: int, column: str, width: int | None) -> str:
     return text
 
 
-def _parse_column_map(raw: str, flag: str, expected_target: str) -> _ColumnMap:
+def _parse_column_map(raw: str) -> _ColumnMap:
     if ":" not in raw:
         raise ValueError(
-            f"A opção '{flag}' exige o formato ORIGEM:destino, "
-            f"por exemplo '{expected_target.split('_')[0]}:{expected_target}'."
+            f"A opção '{_MODE4_CHANGE_NAME}' exige o formato ORIGEM:destino, "
+            "por exemplo 'Código:receita_cod'."
         )
     source, target = raw.split(":", 1)
     source = source.strip()
     target = target.strip()
     if source == "" or target == "":
-        raise ValueError(f"A opção '{flag}' exige o formato ORIGEM:destino.")
-    if target != expected_target:
         raise ValueError(
-            f"A opção '{flag}' deve ter destino '{expected_target}', não '{target}'."
+            f"A opção '{_MODE4_CHANGE_NAME}' exige o formato ORIGEM:destino."
         )
     return _ColumnMap(source=source, target=target)
 
@@ -433,7 +409,6 @@ def _parse_args(args: list[str]) -> tuple[Path, str, list[_ColumnMap]]:
     positionals: list[str] = []
     mode: str | None = None
     column_maps: list[_ColumnMap] = []
-    seen_flags: set[str] = set()
     index = 1
     while index < len(args):
         token = args[index]
@@ -445,16 +420,16 @@ def _parse_args(args: list[str]) -> tuple[Path, str, list[_ColumnMap]]:
             mode = args[index + 1]
             index += 2
             continue
-        if token in _MODE4_FLAGS:
-            if index + 1 >= len(args) or args[index + 1].startswith("--"):
-                raise ValueError(f"A opção '{token}' precisa do valor.")
-            if token in seen_flags:
-                raise ValueError(f"A opção '{token}' foi informada duas vezes.")
-            seen_flags.add(token)
-            column_maps.append(
-                _parse_column_map(args[index + 1], token, _MODE4_FLAGS[token])
-            )
-            index += 2
+        if token == _MODE4_CHANGE_NAME:
+            index += 1
+            if index >= len(args) or args[index].startswith("--"):
+                raise ValueError(
+                    f"A opção '{_MODE4_CHANGE_NAME}' precisa de ao menos um "
+                    "par ORIGEM:destino."
+                )
+            while index < len(args) and not args[index].startswith("--"):
+                column_maps.append(_parse_column_map(args[index]))
+                index += 1
             continue
         if token.startswith("--"):
             raise ValueError(f"Opção desconhecida '{token}'.")
@@ -463,11 +438,17 @@ def _parse_args(args: list[str]) -> tuple[Path, str, list[_ColumnMap]]:
     if len(positionals) != 1 or mode is None:
         raise ValueError(_USAGE)
     if mode != "4" and column_maps:
-        raise ValueError("As flags de mapeamento só são aceitas no modo 4.")
+        raise ValueError(
+            f"A opção '{_MODE4_CHANGE_NAME}' só é aceita no modo 4."
+        )
     if mode == "4":
         targets = {item.target for item in column_maps}
-        if "receita_cod" not in targets or "receita_nome" not in targets:
-            raise ValueError("O modo 4 exige --code e --name no formato ORIGEM:destino.")
+        missing = [name for name in _MODE4_REQUIRED_TARGETS if name not in targets]
+        if missing:
+            raise ValueError(
+                "O modo 4 exige --change-name com pares ORIGEM:destino "
+                "incluindo receita_cod e receita_nome."
+            )
     return Path(positionals[0]), mode, column_maps
 
 
