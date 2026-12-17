@@ -16,8 +16,9 @@ as flags; a coluna ``status`` some no arquivo. Pai ausente deixa
 ``.log/<arquivo>``. Não preenche item_ref.
 
 Uso:
-    python scripts/transform.py <arquivo.csv> [--classificacao <valor>] [--matriz true]
-    poetry run task transform -- <arquivo.csv> --title <coluna> --text <coluna> --classificacao <valor> --matriz true
+    python scripts/transform.py <arquivo.csv> [opções]
+    poetry run task transform -- <arquivo.csv> [opções]
+    (sem argumentos: imprime o helper com opções e exemplos)
 """
 
 from __future__ import annotations
@@ -29,14 +30,59 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-_USAGE = (
-    "Uso: python scripts/transform.py <arquivo.csv> "
-    "[--title <coluna>] [--text <coluna>] [--classificacao <valor>] "
-    "[--matriz true|false] [--gerado true|false] "
-    "[--valid-init <data>] [--valid-end <data|sentinel>] "
-    "[--system-init <data>] [--system-end] [--complete-zeros] "
-    "[--status <valor>]"
-)
+_USAGE = """\
+Uso: python scripts/transform.py <arquivo.csv> [opções]
+
+Forma o CSV de item no schema, no mesmo arquivo. Preenche item_id, nivel_id e
+parent_item_id a partir da máscara aberta de classificacao_id. Não preenche
+item_ref. Pai ausente deixa parent_item_id vazio, grava o restante e registra
+a linha em .log/<arquivo>.
+
+Opções:
+  --classificacao <valor>
+      Preenche toda a coluna classificacao_id com esse valor; a máscara dessa
+      classificação deriva nível e pai.
+  --matriz true|false
+      Preenche toda a coluna matriz (caixa baixa).
+  --title <coluna>
+      Normaliza a coluna em caixa de título (usa a lista de abreviações).
+  --text <coluna>
+      Troca aspas duplas (retas ou curvas) por aspas simples na coluna.
+  --gerado true|false
+      Preenche item_gerado.
+  --valid-init <data>
+      Preenche data_vigencia_inicio (AAAA-MM-DD).
+  --valid-end <data|sentinel>
+      Preenche data_vigencia_fim em todas as linhas. Sem a flag, célula vazia
+      nessa coluna vira 9999-12-31; use 'sentinel' para forçar o sentinela.
+  --system-init <data>
+      Preenche data_registro_inicio (AAAA-MM-DD).
+  --system-end
+      Preenche data_registro_fim com o sentinela 9999-12-31.
+  --complete-zeros
+      Remove pontos de receita_cod e completa zeros à direita até a largura
+      da máscara; sem a flag, código curto ou com pontos recusa.
+  --status <valor>
+      Exige a coluna status e --valid-init. Linhas com esse valor ficam com
+      início de vigência vazio e fim no dia anterior a --valid-init; as
+      demais seguem as flags de vigência. A coluna status some no arquivo.
+
+Exemplos:
+  python scripts/transform.py receita_uniao_2020.csv \\
+    --classificacao CLASS-RECEITA-UNIAO-2001
+  poetry run task transform -- receita_uniao_2020.csv \\
+    --title receita_nome \\
+    --text receita_descricao \\
+    --classificacao CLASS-RECEITA-MG-2018 \\
+    --matriz true \\
+    --gerado false \\
+    --valid-init 2018-01-01 \\
+    --valid-end sentinel \\
+    --system-init 2018-01-01 \\
+    --system-end \\
+    --complete-zeros \\
+    --status E
+"""
 _VALUE_FLAGS = (
     "--classificacao",
     "--matriz",
